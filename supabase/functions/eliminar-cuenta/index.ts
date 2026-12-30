@@ -14,6 +14,33 @@ function getCorsHeaders(requestOrigin: string | null) {
     };
 }
 
+async function deleteUserFiles(adminClient: any, bucket: string, userId: string) {
+    const pageSize = 1000;
+    const paths: string[] = [];
+    for (let offset = 0; ; offset += pageSize) {
+        const { data, error } = await adminClient.storage.from(bucket).list(userId, { limit: pageSize, offset });
+        if (error) throw error;
+        paths.push(...data.map((f: { name: string }) => `${userId}/${f.name}`));
+        if (data.length < pageSize) break;
+    }
+
+    // Conserva las imágenes que siguen usando ejercicios de otros entrenadores
+    if (bucket === 'ejercicios-imagenes' && paths.length > 0) {
+        const { data, error } = await adminClient
+            .from('ejercicios')
+            .select('url_imagen')
+            .like('url_imagen', `${userId}/%`);
+        if (error) throw error;
+        const enUso = new Set(data.map((e: { url_imagen: string }) => e.url_imagen));
+        paths.splice(0, paths.length, ...paths.filter((p) => !enUso.has(p)));
+    }
+
+    for (let i = 0; i < paths.length; i += pageSize) {
+        const { error } = await adminClient.storage.from(bucket).remove(paths.slice(i, i + pageSize));
+        if (error) throw error;
+    }
+}
+
 serve(async (req) => {
     const corsHeaders = getCorsHeaders(req.headers.get('Origin'));
 
@@ -41,9 +68,18 @@ serve(async (req) => {
             Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
         );
 
-        // Delete user data first (cascades should handle most, but be explicit)
+        // Las tablas se borran en cascada; los archivos de Storage, no
         const { error: deleteError } = await adminClient.auth.admin.deleteUser(user.id);
         if (deleteError) throw deleteError;
+
+        // La cuenta ya no existe: un fallo aquí se registra, pero no debe parecer que el borrado falló
+        for (const bucket of ['jugadores-fotos', 'ejercicios-imagenes']) {
+            try {
+                await deleteUserFiles(adminClient, bucket, user.id);
+            } catch (e) {
+                console.error(`No se pudieron borrar los archivos de ${bucket}/${user.id}`, e);
+            }
+        }
 
         return new Response(JSON.stringify({ success: true }), {
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
