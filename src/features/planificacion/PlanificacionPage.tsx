@@ -49,7 +49,7 @@ export default function PlanificacionPage() {
                     <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
+                    <div className="flex flex-wrap items-center gap-x-1 sm:gap-x-2 text-xs sm:text-sm text-muted-foreground mb-1">
                         <span className="hover:text-foreground cursor-pointer" onClick={() => navigate('/temporadas')}>Temporadas</span>
                         <ChevronRight className="h-4 w-4" />
                         <span className="hover:text-foreground cursor-pointer" onClick={() => navigate(`/temporadas/${temporada.id}`)}>{temporada.temporada}</span>

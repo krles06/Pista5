@@ -94,7 +94,7 @@ export default function SesionesPage() {
                     <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
+                    <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground mb-1">
                         <span>Temporada</span>
                         <ChevronRight className="h-3 w-3" />
                         <span>Microciclo</span>
@@ -105,8 +105,8 @@ export default function SesionesPage() {
                         Sesiones de Entrenamiento
                     </h1>
                 </div>
-                <div className="flex items-center justify-between gap-2 w-full sm:w-auto">
-                    <div className="flex items-center gap-1 bg-card border border-border p-1 rounded-lg mr-2">
+                <div className="flex flex-wrap items-center justify-between gap-2 w-full sm:w-auto">
+                    <div className="flex items-center gap-1 bg-card border border-border p-1 rounded-lg sm:mr-2">
                         <Button
                             variant="ghost"
                             size="sm"

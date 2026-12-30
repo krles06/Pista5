@@ -25,7 +25,7 @@ const moreItems = [
 ];
 
 const itemClass = (active: boolean) =>
-    `flex flex-col items-center gap-1 min-w-[64px] transition-all duration-200 ${active ? 'text-emerald-500' : 'text-muted-foreground'}`;
+    `flex flex-col items-center gap-1 flex-1 min-w-0 transition-all duration-200 ${active ? 'text-emerald-500' : 'text-muted-foreground'}`;
 
 function NavContent({ name, icon: Icon, active }: { name: string; icon: typeof Home; active: boolean }) {
     return (
@@ -33,7 +33,7 @@ function NavContent({ name, icon: Icon, active }: { name: string; icon: typeof H
             <div className={`p-1 rounded-xl transition-all ${active ? 'bg-emerald-500/10' : ''}`}>
                 <Icon className={`h-5 w-5 ${active ? 'stroke-[2.5px]' : ''}`} />
             </div>
-            <span className={`text-[10px] font-bold uppercase tracking-tighter ${active ? 'opacity-100' : 'opacity-70'}`}>{name}</span>
+            <span className={`text-[11px] font-semibold tracking-tight ${active ? 'opacity-100' : 'opacity-70'}`}>{name}</span>
         </>
     );
 }
