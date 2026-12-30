@@ -120,28 +120,28 @@ export default function PartidoDetailPage() {
 
             {/* Scoreboard */}
             <Card className="border-border bg-card shadow-xl overflow-hidden rounded-2xl">
-                <div className="p-8 flex items-center justify-center gap-8 bg-gradient-to-b from-card to-background">
-                    <div className="flex-1 text-center flex flex-col items-center gap-2">
+                <div className="p-4 sm:p-8 flex items-center justify-center gap-2 sm:gap-8 bg-gradient-to-b from-card to-background">
+                    <div className="flex-1 min-w-0 text-center flex flex-col items-center gap-2">
                         <div className="h-14 w-14 bg-muted rounded-xl flex items-center justify-center border border-border/30">
                             <Home className={`h-7 w-7 ${partido.condicion === 'local' ? 'text-emerald-500' : 'text-muted-foreground'}`} />
                         </div>
-                        <span className="text-sm font-black text-foreground uppercase tracking-wider">
+                        <span className="max-w-full break-words text-xs sm:text-sm font-black text-foreground uppercase sm:tracking-wider">
                             {partido.condicion === 'local' ? 'Nosotros' : (partido.rival || 'Rival')}
                         </span>
                         <span className="text-[10px] text-muted-foreground uppercase font-bold">Local</span>
                     </div>
 
-                    <div className="flex items-center gap-4 px-6">
-                        <span className="text-6xl font-black text-foreground">{partido.goles_local ?? '–'}</span>
+                    <div className="flex items-center gap-2 sm:gap-4 sm:px-6 shrink-0">
+                        <span className="text-4xl sm:text-6xl font-black text-foreground">{partido.goles_local ?? '–'}</span>
                         <span className="text-2xl text-muted-foreground font-black">—</span>
-                        <span className="text-6xl font-black text-foreground">{partido.goles_visitante ?? '–'}</span>
+                        <span className="text-4xl sm:text-6xl font-black text-foreground">{partido.goles_visitante ?? '–'}</span>
                     </div>
 
-                    <div className="flex-1 text-center flex flex-col items-center gap-2">
+                    <div className="flex-1 min-w-0 text-center flex flex-col items-center gap-2">
                         <div className="h-14 w-14 bg-muted rounded-xl flex items-center justify-center border border-border/30">
                             <ExternalLink className={`h-7 w-7 ${partido.condicion === 'visitante' ? 'text-emerald-500' : 'text-muted-foreground'}`} />
                         </div>
-                        <span className="text-sm font-black text-foreground uppercase tracking-wider">
+                        <span className="max-w-full break-words text-xs sm:text-sm font-black text-foreground uppercase sm:tracking-wider">
                             {partido.condicion === 'visitante' ? 'Nosotros' : (partido.rival || 'Rival')}
                         </span>
                         <span className="text-[10px] text-muted-foreground uppercase font-bold">Visitante</span>

@@ -111,6 +111,12 @@ export default function CalendarioPage() {
         }
     }
 
+    const enPeriodo = (d: Date) => viewMode === 'week' ? d >= startDate && d <= endDate : isSameMonth(d, currentDate);
+    const agenda = [
+        ...(partidos ?? []).map(p => ({ id: p.id, esPartido: true, fecha: new Date(p.fecha), titulo: `vs ${p.rival || 'Rival'}`, ruta: `/partidos/${p.id}` })),
+        ...(sesiones ?? []).map(s => ({ id: s.id, esPartido: false, fecha: new Date(s.fecha), titulo: s.objetivos || 'Sesión', ruta: `/sesiones/${s.id}/ver` })),
+    ].filter(ev => enPeriodo(ev.fecha)).sort((a, b) => a.fecha.getTime() - b.fecha.getTime());
+
     return (
         <div className="space-y-8 max-w-7xl mx-auto pb-12">
             {/* Header */}
@@ -210,18 +216,24 @@ export default function CalendarioPage() {
                             <div
                                 key={i}
                                 className={`
-                                    min-h-[120px] bg-card p-2 transition-colors hover:bg-muted/80 
+                                    min-h-[60px] md:min-h-[120px] bg-card p-1 md:p-2 transition-colors hover:bg-muted/80 
                                     ${!isCurrentMonth ? 'opacity-40 bg-background' : ''}
-                                    ${viewMode === 'week' ? 'min-h-[200px] sm:min-h-[300px]' : ''}
+                                    ${viewMode === 'week' ? 'md:min-h-[300px]' : ''}
                                 `}
                             >
-                                <div className="flex justify-between items-center mb-2">
+                                <div className="flex justify-center md:justify-between items-center mb-1 md:mb-2">
                                     <span className={`text-sm font-bold w-7 h-7 flex items-center justify-center rounded-full ${isToday ? 'bg-emerald-600 text-white' : 'text-muted-foreground'}`}>
                                         {format(day, dateFormat)}
                                     </span>
                                 </div>
 
-                                <div className={`space-y-1.5 overflow-y-auto custom-scrollbar ${viewMode === 'week' ? 'max-h-[250px]' : 'max-h-[80px]'}`}>
+                                {/* Móvil: puntos; el detalle está en la agenda de debajo */}
+                                <div className="flex md:hidden justify-center gap-1">
+                                    {dayPartidos.map(p => <span key={p.id} className="h-1.5 w-1.5 rounded-full bg-amber-500" />)}
+                                    {daySesiones.map(s => <span key={s.id} className="h-1.5 w-1.5 rounded-full bg-emerald-500" />)}
+                                </div>
+
+                                <div className={`hidden md:block space-y-1.5 overflow-y-auto custom-scrollbar ${viewMode === 'week' ? 'max-h-[250px]' : 'max-h-[80px]'}`}>
                                     {/* Partidos */}
                                     {dayPartidos.map(partido => (
                                         <div
@@ -248,7 +260,7 @@ export default function CalendarioPage() {
                                                 <span className="truncate">{sesion.objetivos || 'Sesión'}</span>
                                             </div>
                                             <div
-                                                className="hidden group-hover:block shrink-0 px-1 hover:text-red-500 transition-colors"
+                                                className="hidden group-hover:block [@media(hover:none)]:block shrink-0 px-1 hover:text-red-500 transition-colors"
                                                 onClick={(e) => handleDeleteSesion(e, sesion.id)}
                                             >
                                                 <Trash2 className="h-3 w-3" />
@@ -261,6 +273,29 @@ export default function CalendarioPage() {
                     })}
                 </div>
             </Card>
+
+            {/* Agenda del periodo (móvil) */}
+            <div className="md:hidden space-y-2">
+                <h2 className="text-lg font-bold text-foreground">Agenda</h2>
+                {agenda.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">No hay sesiones ni partidos en este periodo.</p>
+                ) : agenda.map(ev => (
+                    <button
+                        key={ev.id}
+                        onClick={() => navigate(ev.ruta)}
+                        className="w-full flex items-center gap-3 p-3 rounded-xl bg-card border border-border text-left"
+                    >
+                        <span className={`h-10 w-10 shrink-0 rounded-lg flex items-center justify-center ${ev.esPartido ? 'bg-amber-500/10 text-amber-500' : 'bg-emerald-500/10 text-emerald-500'}`}>
+                            {ev.esPartido ? <Trophy className="h-5 w-5" /> : <CheckCircle className="h-5 w-5" />}
+                        </span>
+                        <span className="min-w-0">
+                            <span className="block text-sm font-bold text-foreground truncate">{ev.titulo}</span>
+                            <span className="block text-xs text-muted-foreground">{format(ev.fecha, "EEEE d 'de' MMMM", { locale: es })}</span>
+                        </span>
+                        <ChevronRight className="h-4 w-4 ml-auto shrink-0 text-muted-foreground" />
+                    </button>
+                ))}
+            </div>
         </div>
     );
 }

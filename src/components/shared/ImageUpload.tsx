@@ -69,7 +69,7 @@ export function ImageUpload({
                             alt="Preview"
                             className="w-full h-full object-cover"
                         />
-                        <div className="absolute inset-0 bg-background/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 backdrop-blur-sm">
+                        <div className="absolute inset-0 bg-background/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2 backdrop-blur-sm [@media(hover:none)]:opacity-100 [@media(hover:none)]:bg-transparent [@media(hover:none)]:backdrop-blur-none [@media(hover:none)]:items-end [@media(hover:none)]:pb-3">
                             <Button
                                 type="button"
                                 size="sm"

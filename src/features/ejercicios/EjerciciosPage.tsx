@@ -90,7 +90,7 @@ export default function EjerciciosPage({ esPorteros = false }: EjerciciosPagePro
                         {esPorteros ? 'Ejercicios de Porteros' : 'Mis Ejercicios'}
                     </h1>
                     <p className="text-muted-foreground">
-                        Gestiona tus ejercicios, diseña tareas y asigmálas a las sesiones.
+                        Gestiona tus ejercicios, diseña tareas y asígnalas a las sesiones.
                     </p>
                 </div>
                 <Button
@@ -104,8 +104,8 @@ export default function EjerciciosPage({ esPorteros = false }: EjerciciosPagePro
 
             {/* Toolbar */}
             <div className="flex flex-col sm:flex-row justify-between gap-4">
-                <div className="flex flex-col sm:flex-row gap-3">
-                    <div className="relative w-full sm:max-w-[300px]">
+                <div className="grid grid-cols-3 sm:flex sm:flex-row gap-2 sm:gap-3">
+                    <div className="relative col-span-3 w-full sm:max-w-[300px]">
                         <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                         <Input
                             placeholder="Buscar título..."
@@ -152,7 +152,7 @@ export default function EjerciciosPage({ esPorteros = false }: EjerciciosPagePro
                     </Select>
                 </div>
 
-                <div className="flex items-center gap-2 bg-card border border-border p-1 rounded-lg h-10">
+                <div className="flex self-start items-center gap-2 bg-card border border-border p-1 rounded-lg h-10">
                     <Button
                         variant="ghost"
                         size="sm"
@@ -195,7 +195,7 @@ export default function EjerciciosPage({ esPorteros = false }: EjerciciosPagePro
             ) : (
                 <>
                     {viewMode === 'grid' ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-6">
                             {filteredEjercicios.map((ej) => (
                                 <EjercicioCard
                                     key={ej.id}
@@ -326,7 +326,7 @@ function EjercicioCard({
                     <CardTitle className="text-lg text-foreground line-clamp-1">{ejercicio.titulo}</CardTitle>
                     <DropdownMenu>
                         <DropdownMenuTrigger asChild onClick={(e) => e.stopPropagation()}>
-                            <Button variant="ghost" size="icon" className="-mr-2 -mt-1 h-6 w-6 text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100 transition-opacity">
+                            <Button variant="ghost" size="icon" className="-mr-2 -mt-1 h-6 w-6 text-muted-foreground hover:text-foreground opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
                                 <span className="sr-only">Open menu</span>
                                 <svg width="15" height="15" viewBox="0 0 15 15" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M3.625 7.5C3.625 8.12132 3.12132 8.625 2.5 8.625C1.87868 8.625 1.375 8.12132 1.375 7.5C1.375 6.87868 1.87868 6.375 2.5 6.375C3.12132 6.375 3.625 6.87868 3.625 7.5ZM8.625 7.5C8.625 8.12132 8.12132 8.625 7.5 8.625C6.87868 8.625 6.375 8.12132 6.375 7.5C6.375 6.87868 6.87868 6.375 7.5 6.375C8.12132 6.375 8.625 6.87868 8.625 7.5ZM13.625 7.5C13.625 8.12132 13.12132 8.625 12.5 8.625C11.87868 8.625 11.375 8.12132 11.375 7.5C11.375 6.87868 11.87868 6.375 12.5 6.375C13.12132 6.375 13.625 6.87868 13.625 7.5Z" fill="currentColor" fillRule="evenodd" clipRule="evenodd"></path></svg>
                             </Button>

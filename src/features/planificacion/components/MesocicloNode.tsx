@@ -92,7 +92,7 @@ export default function MesocicloNode({ mesociclo, macrociclo }: Props) {
 
             {isExpanded && (
                 <CardContent className="p-0 border-t border-border/20 bg-background/50">
-                    <div className="p-3 pl-8 space-y-2 relative before:absolute before:inset-y-0 before:left-4 before:w-[px] before:bg-muted/50">
+                    <div className="p-2 pl-4 sm:p-3 sm:pl-8 space-y-2 relative before:absolute before:inset-y-0 before:left-2 sm:before:left-4 before:w-[px] before:bg-muted/50">
                         {isLoading ? (
                             <div className="text-xs text-muted-foreground py-1">Cargando microciclos...</div>
                         ) : !microciclos || microciclos.length === 0 ? (

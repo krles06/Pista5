@@ -84,7 +84,7 @@ export default function SesionesPage() {
     return (
         <div className="space-y-6 max-w-5xl mx-auto pb-12">
             {/* Header */}
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
                 <Button
                     variant="outline"
                     size="icon"
@@ -93,7 +93,7 @@ export default function SesionesPage() {
                 >
                     <ArrowLeft className="h-4 w-4" />
                 </Button>
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 text-xs text-muted-foreground mb-1">
                         <span>Temporada</span>
                         <ChevronRight className="h-3 w-3" />
@@ -101,11 +101,11 @@ export default function SesionesPage() {
                         <ChevronRight className="h-3 w-3" />
                         <span className="text-muted-foreground">{microciclo?.nombre}</span>
                     </div>
-                    <h1 className="text-3xl font-bold tracking-tight text-foreground">
+                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
                         Sesiones de Entrenamiento
                     </h1>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center justify-between gap-2 w-full sm:w-auto">
                     <div className="flex items-center gap-1 bg-card border border-border p-1 rounded-lg mr-2">
                         <Button
                             variant="ghost"
@@ -228,7 +228,7 @@ export default function SesionesPage() {
                 </div>
             ) : (
                 <div className="bg-background border border-border rounded-xl overflow-hidden shadow-2xl">
-                    <div className="grid grid-cols-7 border-b border-border bg-card/50">
+                    <div className="hidden sm:grid grid-cols-7 border-b border-border bg-card/50">
                         {['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'].map((day) => (
                             <div key={day} className="py-3 text-center text-[10px] font-bold uppercase tracking-widest text-muted-foreground border-r last:border-r-0 border-border">
                                 {day}
@@ -248,12 +248,13 @@ export default function SesionesPage() {
                             ) || [];
 
                             const isToday = isSameDay(new Date(), dayDate);
-                            const isWithinMicrociclo = dayDate >= new Date(microciclo!.fecha_inicio) && dayDate <= new Date(microciclo!.fecha_fin);
+                            const dia = format(dayDate, 'yyyy-MM-dd');
+                            const isWithinMicrociclo = dia >= microciclo.fecha_inicio && dia <= microciclo.fecha_fin;
 
                             return (
                                 <div
                                     key={i}
-                                    className={`group min-h-[120px] sm:min-h-[220px] border-r border-b last:border-r-0 border-border p-3 flex flex-col gap-2 transition-all ${!isWithinMicrociclo ? 'bg-background/40' : 'bg-transparent hover:bg-card/40'
+                                    className={`group min-h-[64px] sm:min-h-[220px] border-r border-b last:border-r-0 border-border p-3 flex flex-col gap-2 transition-all ${!isWithinMicrociclo ? 'bg-background/40' : 'bg-transparent hover:bg-card/40'
                                         } ${isToday ? 'bg-emerald-500/[0.02]' : ''}`}
                                 >
                                     <div className="flex justify-between items-center">
@@ -261,7 +262,7 @@ export default function SesionesPage() {
                                             <span className={`text-xs font-black ${isToday ? 'text-emerald-500' : isWithinMicrociclo ? 'text-muted-foreground' : 'text-muted-foreground'}`}>
                                                 {format(dayDate, 'd')}
                                             </span>
-                                            <span className="text-[8px] uppercase tracking-tighter text-muted-foreground sm:hidden">
+                                            <span className="text-xs capitalize text-muted-foreground sm:hidden">
                                                 {format(dayDate, 'EEEE', { locale: es })}
                                             </span>
                                         </div>
@@ -269,7 +270,7 @@ export default function SesionesPage() {
                                             <Button
                                                 variant="ghost"
                                                 size="icon"
-                                                className="h-6 w-6 text-muted-foreground hover:text-emerald-500 hover:bg-emerald-500/10 opacity-0 group-hover:opacity-100 transition-all rounded-md"
+                                                className="h-9 w-9 sm:h-6 sm:w-6 text-muted-foreground hover:text-emerald-500 hover:bg-emerald-500/10 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-all rounded-md"
                                                 onClick={() => navigate(`/sesiones/nueva?microciclo=${id_microciclo}&fecha=${format(dayDate, 'yyyy-MM-dd')}`)}
                                             >
                                                 <Plus className="h-3.5 w-3.5" />
@@ -285,14 +286,14 @@ export default function SesionesPage() {
                                                 className="p-2.5 rounded-xl bg-card border border-border hover:border-emerald-500/50 hover:shadow-lg hover:shadow-emerald-900/10 cursor-pointer transition-all group/sesion relative overflow-hidden"
                                             >
                                                 <div className="absolute left-0 top-0 bottom-0 w-1 bg-emerald-500/40" />
-                                                <p className="text-[10px] font-bold text-foreground leading-tight line-clamp-2">
+                                                <p className="text-sm sm:text-xs font-bold text-foreground leading-tight line-clamp-2">
                                                     {s.objetivos || 'Sesión'}
                                                 </p>
-                                                <div className="flex items-center justify-between mt-2 pt-2 border-t border-border opacity-0 group-hover/sesion:opacity-100 transition-all">
-                                                    <span className="text-[8px] text-muted-foreground font-medium">VER</span>
+                                                <div className="flex items-center justify-between mt-2 pt-2 border-t border-border opacity-0 group-hover/sesion:opacity-100 [@media(hover:none)]:opacity-100 transition-all">
+                                                    <span className="text-[11px] text-muted-foreground font-medium">VER</span>
                                                     <button
                                                         onClick={(e) => { e.stopPropagation(); navigate(`/sesiones/${s.id}/editar`); }}
-                                                        className="text-[8px] font-bold text-emerald-500 hover:text-emerald-400"
+                                                        className="text-[11px] font-bold text-emerald-500 hover:text-emerald-400"
                                                     >
                                                         EDITAR
                                                     </button>

@@ -183,7 +183,7 @@ export default function PartidoForm() {
                                     <Label className="text-muted-foreground">Temporada *</Label>
                                     <Select
                                         value={selectedTemporada}
-                                        onValueChange={setSelectedTemporada}
+                                        onValueChange={(v) => v && setSelectedTemporada(v)}
                                         disabled={isEditing}
                                     >
                                         <SelectTrigger className="bg-background border-border text-foreground">

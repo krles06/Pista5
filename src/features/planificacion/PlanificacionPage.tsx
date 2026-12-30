@@ -39,7 +39,7 @@ export default function PlanificacionPage() {
     return (
         <div className="space-y-6 max-w-5xl mx-auto pb-12">
             {/* Header */}
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
                 <Button
                     variant="outline"
                     size="icon"
@@ -48,7 +48,7 @@ export default function PlanificacionPage() {
                 >
                     <ArrowLeft className="h-4 w-4" />
                 </Button>
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 text-sm text-muted-foreground mb-1">
                         <span className="hover:text-foreground cursor-pointer" onClick={() => navigate('/temporadas')}>Temporadas</span>
                         <ChevronRight className="h-4 w-4" />
@@ -56,14 +56,14 @@ export default function PlanificacionPage() {
                         <ChevronRight className="h-4 w-4" />
                         <span className="text-foreground font-medium">Planificación</span>
                     </div>
-                    <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
-                        <MapIcon className="h-8 w-8 text-emerald-500" />
+                    <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground flex items-center gap-3">
+                        <MapIcon className="hidden sm:block h-8 w-8 text-emerald-500" />
                         Estructura de la Temporada
                     </h1>
                 </div>
                 <Button
                     onClick={() => setIsMacroModalOpen(true)}
-                    className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                    className="bg-emerald-600 hover:bg-emerald-700 text-white w-full sm:w-auto"
                 >
                     <Plus className="mr-2 h-4 w-4" />
                     Añadir Macrociclo
@@ -71,7 +71,7 @@ export default function PlanificacionPage() {
             </div>
 
             <Card className="border-border bg-card/50 shadow-none border-dashed">
-                <CardContent className="p-4 flex items-center justify-between text-sm text-muted-foreground">
+                <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-sm text-muted-foreground">
                     <span>Límites de temporada: <strong>{format(new Date(temporada.fecha_inicio), "dd/MM/yyyy")}</strong> - <strong>{format(new Date(temporada.fecha_fin), "dd/MM/yyyy")}</strong></span>
                     <span>Asegúrate de que los bloques (Macro, Meso, Micro) estén dentro de estas fechas.</span>
                 </CardContent>

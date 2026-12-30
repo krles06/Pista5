@@ -332,7 +332,7 @@ function CategoriesManager() {
                                 <span className="text-sm font-medium text-foreground">{cat.valor}</span>
                                 <button
                                     onClick={() => deleteMutation.mutate(cat.id)}
-                                    className="text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity"
+                                    className="text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity"
                                     title="Eliminar"
                                 >
                                     <Trash2 className="h-3.5 w-3.5" />

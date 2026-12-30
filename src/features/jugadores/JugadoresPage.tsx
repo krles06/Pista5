@@ -106,7 +106,7 @@ export default function JugadoresPage() {
                         onChange={(e) => setSearchTerm(e.target.value)}
                     />
                 </div>
-                <div className="flex items-center gap-2 bg-card border border-border p-1 rounded-lg">
+                <div className="flex self-start items-center gap-2 bg-card border border-border p-1 rounded-lg">
                     <Button
                         variant="ghost"
                         size="sm"
@@ -149,14 +149,14 @@ export default function JugadoresPage() {
             ) : (
                 <>
                     {viewMode === 'grid' ? (
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-6">
                             {filteredJugadores.map((j) => (
                                 <Card
                                     key={j.id}
-                                    className={`border-border bg-card shadow-xl overflow-hidden hover:border-emerald-500/50 transition-all cursor-pointer group flex flex-col h-full`}
+                                    className={`border-border bg-card shadow-xl overflow-hidden hover:border-emerald-500/50 transition-all cursor-pointer group flex flex-col h-full gap-0 py-0`}
                                     onClick={() => navigate(`/jugadores/${j.id}`)}
                                 >
-                                    <CardHeader className="p-5 flex flex-row items-center gap-4 space-y-0">
+                                    <CardHeader className="p-4 flex flex-row items-center gap-3 space-y-0">
                                         <Avatar className="h-14 w-14 border-2 border-border">
                                             <StorageAvatarImage path={j.url_foto} bucket="jugadores-fotos" className="object-cover" />
                                             <AvatarFallback className="bg-background text-emerald-500 font-bold text-lg">
@@ -164,7 +164,7 @@ export default function JugadoresPage() {
                                             </AvatarFallback>
                                         </Avatar>
                                         <div className="flex-1 min-w-0">
-                                            <h3 className="text-lg font-bold text-foreground truncate leading-tight">
+                                            <h3 className="text-base font-bold text-foreground line-clamp-2 leading-tight">
                                                 {j.nombre} {j.apellidos}
                                             </h3>
                                             <p className="text-xs text-muted-foreground mt-0.5 truncate uppercase tracking-wider font-medium">
@@ -175,7 +175,7 @@ export default function JugadoresPage() {
                                             {j.dorsal || '--'}
                                         </Badge>
                                     </CardHeader>
-                                    <CardContent className="p-5 pt-0 flex-1 flex flex-col justify-between gap-4">
+                                    <CardContent className="p-4 pt-0 flex-1 flex flex-col justify-end gap-3">
                                         <div className="space-y-2">
                                             {j.lesionado && (
                                                 <div className="flex items-center gap-2 text-xs text-red-500 bg-red-500/5 p-2 rounded border border-red-500/10">
@@ -183,7 +183,6 @@ export default function JugadoresPage() {
                                                     En camilla / Lesionado
                                                 </div>
                                             )}
-                                            {!j.lesionado && <div className="h-8" />} {/* Spacer */}
                                         </div>
 
                                         <div className="flex justify-between items-center pt-2 border-t border-border">
@@ -191,7 +190,7 @@ export default function JugadoresPage() {
                                                 {j.telefono && <Phone className="h-3 w-3 text-muted-foreground" />}
                                                 {j.email && <Mail className="h-3 w-3 text-muted-foreground" />}
                                             </div>
-                                            <div className="flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                                            <div className="flex gap-2 opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
                                                 <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-foreground" onClick={(e) => { e.stopPropagation(); navigate(`/jugadores/${j.id}/editar`); }}>
                                                     <Edit className="h-3.5 w-3.5" />
                                                 </Button>

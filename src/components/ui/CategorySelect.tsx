@@ -87,7 +87,7 @@ export function CategorySelect({ campo, value, onChange, staticOptions, placehol
                                                 {!opt.isStatic && (
                                                     <button
                                                         onClick={(e) => handleDelete(e, opt.id)}
-                                                        className="absolute right-2 p-1 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                                                        className="absolute right-2 p-1 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity z-10"
                                                     >
                                                         <X className="h-3 w-3" />
                                                     </button>

@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { format } from 'date-fns';
 import { supabase } from '@/lib/supabase';
 import { getAuthenticatedUserId } from '@/lib/utils';
 import type { Sesion, SesionWithEjercicios } from '@/lib/types-sesiones';
@@ -77,6 +78,30 @@ export function useAllSesiones(temporadaId?: string) {
 
             if (error) throw error;
             return data as SesionWithEjercicios[];
+        },
+        enabled: !!session?.user?.id,
+    });
+}
+
+// Next planned session, today included
+export function useProximaSesion() {
+    const { session } = useAuth();
+
+    return useQuery({
+        // Bajo 'sesiones-all' para que se refresque al crear, editar o borrar sesiones
+        queryKey: ['sesiones-all', 'proxima', session?.user?.id],
+        queryFn: async () => {
+            const userId = await getAuthenticatedUserId();
+            const { data, error } = await supabase
+                .from('sesiones')
+                .select('id, fecha, objetivos, lugar')
+                .eq('coach_id', userId)
+                .gte('fecha', format(new Date(), 'yyyy-MM-dd'))
+                .order('fecha', { ascending: true })
+                .limit(1);
+
+            if (error) throw error;
+            return data[0] ?? null;
         },
         enabled: !!session?.user?.id,
     });

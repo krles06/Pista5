@@ -93,7 +93,7 @@ export default function MacrocicloNode({ macrociclo, temporada }: Props) {
 
             {isExpanded && (
                 <CardContent className="p-0 border-t border-border/50 bg-background/30">
-                    <div className="p-4 pl-12 space-y-3 relative before:absolute before:inset-y-0 before:left-6 before:w-px before:bg-muted">
+                    <div className="p-2 pl-5 sm:p-4 sm:pl-12 space-y-3 relative before:absolute before:inset-y-0 before:left-2 sm:before:left-6 before:w-px before:bg-muted">
                         {macrociclo.objetivos && (
                             <p className="text-sm text-muted-foreground mb-4 bg-card/50 p-3 rounded-md border border-border/50">
                                 <span className="font-semibold block text-foreground mb-1">Objetivos:</span>

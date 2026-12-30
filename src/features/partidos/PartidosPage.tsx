@@ -62,15 +62,15 @@ export default function PartidosPage() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-1">
-                    <h1 className="text-4xl font-black tracking-tighter text-foreground flex items-center gap-3 italic">
-                        <Trophy className="h-10 w-10 text-emerald-500 not-italic" />
+                    <h1 className="text-3xl sm:text-4xl font-black tracking-tighter text-foreground flex items-center gap-3 italic">
+                        <Trophy className="h-8 w-8 sm:h-10 sm:w-10 shrink-0 text-emerald-500 not-italic" />
                         INFORMES DE PARTIDOS
                     </h1>
                     <p className="text-muted-foreground font-medium">Gestiona los resultados y alineaciones de la temporada.</p>
                 </div>
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                     <Select value={selectedTemporada} onValueChange={setSelectedTemporada}>
-                        <SelectTrigger className="w-[200px] bg-card border-border text-foreground">
+                        <SelectTrigger className="w-full sm:w-[200px] bg-card border-border text-foreground">
                             <SelectValue placeholder="Todas las temporadas" />
                         </SelectTrigger>
                         <SelectContent className="bg-card border-border text-foreground">
@@ -82,7 +82,7 @@ export default function PartidosPage() {
                     </Select>
                     <Button
                         onClick={() => navigate('/partidos/nuevo')}
-                        className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold h-10 px-6 shadow-lg shadow-emerald-900/20"
+                        className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold h-10 px-6 w-full sm:w-auto shadow-lg shadow-emerald-900/20"
                     >
                         <Plus className="mr-2 h-4 w-4" />
                         NUEVO INFORME

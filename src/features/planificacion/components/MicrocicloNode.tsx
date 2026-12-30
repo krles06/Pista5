@@ -53,7 +53,7 @@ export default function MicrocicloNode({ microciclo, mesociclo }: Props) {
         <>
             <Card className="border-emerald-700/20 bg-background/80 shadow-none hover:bg-muted/60 transition-colors">
                 <CardHeader className="p-0">
-                    <div className="flex items-center justify-between p-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-y-2 p-2.5">
                         <div className="flex items-center gap-3 pl-2">
                             <CalendarHeart className="h-4 w-4 text-emerald-600/70" />
                             <div>
@@ -77,7 +77,7 @@ export default function MicrocicloNode({ microciclo, mesociclo }: Props) {
                             </div>
                         </div>
 
-                        <div className="flex items-center gap-1 opacity-60 hover:opacity-100 transition-opacity">
+                        <div className="flex items-center gap-1 ml-auto opacity-60 hover:opacity-100 [@media(hover:none)]:opacity-100 transition-opacity">
                             <Button
                                 variant="outline"
                                 size="sm"

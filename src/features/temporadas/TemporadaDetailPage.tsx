@@ -38,7 +38,7 @@ export default function TemporadaDetailPage() {
     return (
         <div className="space-y-6 max-w-6xl mx-auto">
             {/* Header and Back button */}
-            <div className="flex items-center gap-4">
+            <div className="flex flex-wrap items-center gap-4">
                 <Button
                     variant="outline"
                     size="icon"
@@ -47,8 +47,8 @@ export default function TemporadaDetailPage() {
                 >
                     <ArrowLeft className="h-4 w-4" />
                 </Button>
-                <div className="flex-1">
-                    <div className="flex items-center gap-3">
+                <div className="flex-1 min-w-0">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                         <h1 className="text-3xl font-bold tracking-tight text-foreground">{temporada.temporada}</h1>
                         {isActive && (
                             <Badge className="bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/20 border-transparent">
@@ -69,7 +69,7 @@ export default function TemporadaDetailPage() {
                 <Button
                     onClick={() => navigate(`/temporadas/${temporada.id}/editar`)}
                     variant="secondary"
-                    className="bg-muted text-foreground hover:bg-muted"
+                    className="bg-muted text-foreground hover:bg-muted w-full sm:w-auto"
                 >
                     Editar información
                 </Button>

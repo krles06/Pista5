@@ -8,7 +8,8 @@ import {
     TrendingUp,
     Target,
     CalendarDays,
-    Plus
+    Plus,
+    HeartPulse
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useJugadores } from '@/hooks/useJugadores';
@@ -16,7 +17,7 @@ import { usePartidos } from '@/hooks/usePartidos';
 import { useEjercicios } from '@/hooks/useEjercicios';
 import { useActiveMicrociclo, useMacrociclos, useMesociclos, useMicrociclos } from '@/hooks/usePlanificacion';
 import { useTemporadas } from '@/hooks/useTemporadas';
-import { useSesiones } from '@/hooks/useSesiones';
+import { useProximaSesion, useSesiones } from '@/hooks/useSesiones';
 import { estaJugado } from '@/lib/partidos';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -36,7 +37,8 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
-import { format } from 'date-fns';
+import type { LucideIcon } from 'lucide-react';
+import { format, isToday, isTomorrow, parseISO } from 'date-fns';
 import { es } from 'date-fns/locale';
 import { useState, useEffect } from 'react';
 
@@ -85,6 +87,11 @@ export default function DashboardPage() {
         }
     }, [activeMicro, isModalOpen]);
 
+    const { data: proximaSesion } = useProximaSesion();
+    const hoy = format(new Date(), 'yyyy-MM-dd');
+    // partidos llega de más reciente a más antiguo: el último que cumple es el más cercano
+    const proximoPartido = partidos?.filter(p => !estaJugado(p) && p.fecha.slice(0, 10) >= hoy).at(-1);
+    const lesionados = jugadores?.filter(j => j.lesionado) ?? [];
     const lastPartido = partidos?.find(estaJugado);
     const nJugadores = jugadores?.length || 0;
     const nEjercicios = ejercicios?.length || 0;
@@ -96,67 +103,67 @@ export default function DashboardPage() {
     };
 
     return (
-        <div className="space-y-10 max-w-7xl mx-auto pb-12">
-            {/* Welcome Section */}
-            <div className="relative overflow-hidden rounded-3xl bg-card border border-border p-8 lg:p-12">
-                <div className="relative z-10 flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
-                    <div className="space-y-2">
-                        <Badge className="bg-emerald-500/10 text-emerald-500 border-emerald-500/20 px-3 py-1 font-black text-[10px] tracking-widest uppercase">
-                            Panel de Control
-                        </Badge>
-                        <h1 className="text-4xl lg:text-5xl font-black tracking-tighter text-foreground italic">
-                            HOLA, {coach?.nombre?.split(' ')[0].toUpperCase() || 'COACH'}!
-                        </h1>
-                        <p className="text-muted-foreground max-w-lg font-medium">
-                            Bienvenido de nuevo a <span className="text-emerald-500 font-bold italic">Pista5</span>.
-                            Tienes todo listo para planificar la semana y analizar el rendimiento de tu equipo.
-                        </p>
-                    </div>
-                    <div className="flex gap-3 shrink-0">
-                        <Button
-                            onClick={() => navigate('/temporadas')}
-                            className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold h-12 px-6 shadow-xl shadow-emerald-900/20"
-                        >
-                            PLANIFICACIÓN
-                        </Button>
-                        <Button
-                            variant="outline"
-                            onClick={() => navigate('/ejercicios')}
-                            className="border-border bg-muted text-foreground hover:text-foreground h-12"
-                        >
-                            EJERCICIOS
-                        </Button>
-                    </div>
-                </div>
-                {/* Decorative background element */}
-                <div className="absolute -right-20 -bottom-20 w-96 h-96 bg-emerald-600/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="space-y-6 sm:space-y-10 max-w-7xl mx-auto pb-12">
+            <div>
+                <p className="text-sm text-muted-foreground first-letter:uppercase">{format(new Date(), "EEEE d 'de' MMMM", { locale: es })}</p>
+                <h1 className="text-3xl lg:text-4xl font-black tracking-tighter text-foreground italic">
+                    HOLA, {coach?.nombre?.split(' ')[0].toUpperCase() || 'COACH'}!
+                </h1>
+            </div>
+
+            {/* Lo próximo */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 sm:gap-6">
+                <NextCard
+                    label="Próxima sesión"
+                    icon={ClipboardList}
+                    color="text-emerald-500 bg-emerald-500/10"
+                    title={proximaSesion ? proximaSesion.objetivos || 'Sesión' : 'Sin sesiones previstas'}
+                    detail={proximaSesion ? [cuando(proximaSesion.fecha), proximaSesion.lugar].filter(Boolean).join(' · ') : 'Crea la siguiente'}
+                    onClick={() => proximaSesion ? navigate(`/sesiones/${proximaSesion.id}/ver`) : setIsModalOpen(true)}
+                />
+                <NextCard
+                    label="Próximo partido"
+                    icon={Trophy}
+                    color="text-amber-500 bg-amber-500/10"
+                    title={proximoPartido ? `vs ${proximoPartido.rival || 'Rival'}` : 'Sin partidos previstos'}
+                    detail={proximoPartido ? `${cuando(proximoPartido.fecha)} · ${proximoPartido.condicion === 'local' ? 'En casa' : 'Fuera'}` : 'Añade el siguiente'}
+                    onClick={() => navigate(proximoPartido ? `/partidos/${proximoPartido.id}` : '/partidos/nuevo')}
+                />
+                <NextCard
+                    label="Lesionados"
+                    icon={HeartPulse}
+                    color="text-red-500 bg-red-500/10"
+                    title={lesionados.length ? lesionados.map(j => j.nombre).join(', ') : 'Nadie de baja'}
+                    detail={lesionados.length ? `${lesionados.length} de ${nJugadores} jugadores` : 'Toda la plantilla disponible'}
+                    onClick={() => navigate(lesionados.length === 1 ? `/jugadores/${lesionados[0].id}` : '/jugadores')}
+                />
             </div>
 
             {/* Stats Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-6">
                 <StatCard
-                    title="JUGADORES"
+                    title="Jugadores"
                     value={nJugadores}
                     icon={Users}
                     color="text-emerald-500"
                     bg="bg-emerald-500/10"
                 />
                 <StatCard
-                    title="EJERCICIOS"
+                    title="Ejercicios"
                     value={nEjercicios}
                     icon={ClipboardList}
                     color="text-amber-500"
                     bg="bg-amber-500/10"
                 />
                 <StatCard
-                    title="PARTIDOS"
+                    title="Partidos"
                     value={partidos?.length || 0}
                     icon={Trophy}
                     color="text-blue-500"
                     bg="bg-blue-500/10"
                 />
                 <StatCard
-                    title="SESIONES SEMANA"
+                    title="Sesiones semana"
                     value={sessionsCount}
                     icon={TrendingUp}
                     color="text-purple-500"
@@ -173,7 +180,7 @@ export default function DashboardPage() {
                 
                 {activeMicro ? (
                     <Card className="border-border bg-card/50 hover:bg-card transition-all rounded-3xl overflow-hidden shadow-xl border-l-4 border-l-emerald-500">
-                        <CardContent className="p-8">
+                        <CardContent className="p-4 sm:p-8">
                             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
                                 <div className="space-y-2">
                                     <div className="flex items-center gap-2">
@@ -249,13 +256,13 @@ export default function DashboardPage() {
 
                     {lastPartido ? (
                         <Card className="border-border bg-card/50 hover:bg-card transition-colors cursor-pointer group rounded-3xl overflow-hidden" onClick={() => navigate('/partidos')}>
-                            <CardContent className="p-8">
-                                <div className="flex flex-col md:flex-row items-center justify-between gap-10">
-                                    <div className="flex flex-col items-center gap-3 flex-1 text-center">
-                                        <div className="h-20 w-20 bg-background rounded-2xl flex items-center justify-center border border-border group-hover:border-emerald-500/50 transition-all font-black text-2xl mb-1 italic">
+                            <CardContent className="p-4 sm:p-8">
+                                <div className="flex items-center justify-between gap-3 sm:gap-10">
+                                    <div className="flex flex-col items-center gap-3 flex-1 min-w-0 text-center">
+                                        <div className="h-12 w-12 sm:h-20 sm:w-20 bg-background rounded-2xl flex items-center justify-center border border-border group-hover:border-emerald-500/50 transition-all font-black text-lg sm:text-2xl mb-1 italic">
                                             {lastPartido.condicion === 'local' ? 'P5' : lastPartido.rival?.substring(0, 2).toUpperCase()}
                                         </div>
-                                        <span className="font-black text-foreground uppercase tracking-tighter">
+                                        <span className="font-black text-xs sm:text-sm max-w-full break-words text-foreground uppercase tracking-tighter">
                                             {lastPartido.condicion === 'local' ? 'Nosotros' : lastPartido.rival}
                                         </span>
                                     </div>
@@ -264,21 +271,21 @@ export default function DashboardPage() {
                                         <Badge className="bg-muted text-muted-foreground border-border uppercase p-0.5 px-3 mb-2 font-black text-[9px] tracking-widest">
                                             {lastPartido.tipo_partido}
                                         </Badge>
-                                        <div className="flex items-center gap-6">
-                                            <span className="text-6xl font-black text-foreground italic">{lastPartido.goles_local}</span>
+                                        <div className="flex items-center gap-3 sm:gap-6">
+                                            <span className="text-4xl sm:text-6xl font-black text-foreground italic">{lastPartido.goles_local}</span>
                                             <span className="text-2xl font-black text-muted-foreground">-</span>
-                                            <span className="text-6xl font-black text-foreground italic">{lastPartido.goles_visitante}</span>
+                                            <span className="text-4xl sm:text-6xl font-black text-foreground italic">{lastPartido.goles_visitante}</span>
                                         </div>
                                         <span className="text-[10px] text-muted-foreground font-black uppercase tracking-widest mt-2">
                                             {format(new Date(lastPartido.fecha), "PPP", { locale: es })}
                                         </span>
                                     </div>
 
-                                    <div className="flex flex-col items-center gap-3 flex-1 text-center">
-                                        <div className="h-20 w-20 bg-background rounded-2xl flex items-center justify-center border border-border group-hover:border-emerald-500/50 transition-all font-black text-2xl mb-1 italic">
+                                    <div className="flex flex-col items-center gap-3 flex-1 min-w-0 text-center">
+                                        <div className="h-12 w-12 sm:h-20 sm:w-20 bg-background rounded-2xl flex items-center justify-center border border-border group-hover:border-emerald-500/50 transition-all font-black text-lg sm:text-2xl mb-1 italic">
                                             {lastPartido.condicion === 'visitante' ? 'P5' : lastPartido.rival?.substring(0, 2).toUpperCase()}
                                         </div>
-                                        <span className="font-black text-foreground uppercase tracking-tighter">
+                                        <span className="font-black text-xs sm:text-sm max-w-full break-words text-foreground uppercase tracking-tighter">
                                             {lastPartido.condicion === 'visitante' ? 'Nosotros' : lastPartido.rival}
                                         </span>
                                     </div>
@@ -446,21 +453,53 @@ export default function DashboardPage() {
     );
 }
 
-function StatCard({ title, value, icon: Icon, color, bg }: any) {
+function cuando(fecha: string) {
+    const dia = parseISO(fecha.slice(0, 10));
+    if (isToday(dia)) return 'Hoy';
+    if (isTomorrow(dia)) return 'Mañana';
+    return format(dia, "EEE d MMM", { locale: es });
+}
+
+interface NextCardProps {
+    label: string;
+    title: string;
+    detail: string;
+    icon: LucideIcon;
+    color: string;
+    onClick: () => void;
+}
+
+function NextCard({ label, title, detail, icon: Icon, color, onClick }: NextCardProps) {
     return (
-        <Card className="border-border bg-card/50 hover:bg-card transition-all group overflow-hidden rounded-3xl">
-            <CardContent className="p-6">
-                <div className="flex flex-col gap-4">
-                    <div className={`h-12 w-12 ${bg} rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110 duration-300`}>
-                        <Icon className={`h-6 w-6 ${color}`} />
-                    </div>
-                    <div>
-                        <p className="text-[10px] font-black tracking-widest text-muted-foreground uppercase">{title}</p>
-                        <p className="text-3xl font-black text-foreground tracking-tight mt-1 italic">{value}</p>
-                    </div>
-                </div>
-            </CardContent>
-        </Card>
+        <button onClick={onClick} className="flex items-center gap-4 p-4 sm:p-5 rounded-2xl bg-card border border-border hover:border-emerald-500/50 transition-colors text-left">
+            <span className={`h-12 w-12 shrink-0 rounded-xl flex items-center justify-center ${color}`}><Icon className="h-6 w-6" /></span>
+            <span className="min-w-0 flex-1">
+                <span className="block text-xs font-medium text-muted-foreground">{label}</span>
+                <span className="block text-base font-bold text-foreground truncate">{title}</span>
+                <span className="block text-sm text-muted-foreground truncate first-letter:uppercase">{detail}</span>
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
+        </button>
+    );
+}
+
+interface StatCardProps {
+    title: string;
+    value: number;
+    icon: LucideIcon;
+    color: string;
+    bg: string;
+}
+
+function StatCard({ title, value, icon: Icon, color, bg }: StatCardProps) {
+    return (
+        <div className="flex items-center gap-3 p-3 sm:p-5 rounded-2xl bg-card/50 border border-border">
+            <span className={`h-10 w-10 shrink-0 ${bg} rounded-xl flex items-center justify-center`}><Icon className={`h-5 w-5 ${color}`} /></span>
+            <span className="min-w-0">
+                <span className="block text-2xl font-black text-foreground leading-none">{value}</span>
+                <span className="block text-xs text-muted-foreground mt-1">{title}</span>
+            </span>
+        </div>
     );
 }
 
