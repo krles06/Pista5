@@ -167,7 +167,7 @@ export default function SesionDetailPage() {
                             <div className="flex justify-between items-center text-sm">
                                 <span className="text-muted-foreground">Tiempo Estimado</span>
                                 <span className="font-bold text-emerald-500">
-                                    {sesion.ejercicios.reduce((acc, curr) => acc + (curr.ejercicio.duracion_minutos || 0), 0)} min
+                                    {sesion.ejercicios.reduce((acc, curr) => acc + (curr.minutos ?? curr.ejercicio.duracion_minutos ?? 0), 0)} min
                                 </span>
                             </div>
                         </CardContent>
@@ -246,11 +246,11 @@ export default function SesionDetailPage() {
                                                 <div className="flex flex-wrap gap-4 text-xs text-muted-foreground bg-background/50 p-3 rounded-lg border border-border/50">
                                                     <div className="flex items-center gap-1.5">
                                                         <Clock className="h-3.5 w-3.5 text-emerald-500" />
-                                                        <span>{se.ejercicio.duracion_minutos || '--'} min</span>
+                                                        <span>{se.minutos ?? se.ejercicio.duracion_minutos ?? '--'} min</span>
                                                     </div>
                                                     <div className="flex items-center gap-1.5">
                                                         <Users className="h-3.5 w-3.5 text-emerald-500" />
-                                                        <span>{se.ejercicio.n_jugadores || '--'} jug.</span>
+                                                        <span>{se.numero_jugadores ?? se.ejercicio.n_jugadores ?? '--'} jug.</span>
                                                     </div>
                                                     <Button
                                                         variant="link"

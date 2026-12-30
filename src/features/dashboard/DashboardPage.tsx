@@ -17,6 +17,7 @@ import { useEjercicios } from '@/hooks/useEjercicios';
 import { useActiveMicrociclo, useMacrociclos, useMesociclos, useMicrociclos } from '@/hooks/usePlanificacion';
 import { useTemporadas } from '@/hooks/useTemporadas';
 import { useSesiones } from '@/hooks/useSesiones';
+import { estaJugado } from '@/lib/partidos';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -84,7 +85,7 @@ export default function DashboardPage() {
         }
     }, [activeMicro, isModalOpen]);
 
-    const lastPartido = partidos?.[0];
+    const lastPartido = partidos?.find(estaJugado);
     const nJugadores = jugadores?.length || 0;
     const nEjercicios = ejercicios?.length || 0;
 
@@ -286,7 +287,7 @@ export default function DashboardPage() {
                         </Card>
                     ) : (
                         <div className="p-12 text-center border-2 border-dashed border-border rounded-3xl bg-card/20 text-muted-foreground">
-                            No hay partidos registrados todavía.
+                            No hay resultados registrados todavía.
                         </div>
                     )}
                 </div>

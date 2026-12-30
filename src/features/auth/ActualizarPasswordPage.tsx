@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
@@ -13,6 +13,7 @@ export default function ActualizarPasswordPage() {
     const [loading, setLoading] = useState(false);
     const [ready, setReady] = useState(false);
     const [linkError, setLinkError] = useState<string | null>(null);
+    const verificacion = useRef<Promise<boolean> | null>(null);
     const navigate = useNavigate();
 
     useEffect(() => {
@@ -24,38 +25,24 @@ export default function ActualizarPasswordPage() {
             return;
         }
 
-        const tokenHash = params.get('token_hash');
-        if (tokenHash) {
-            window.history.replaceState({}, '', '/actualizar-password');
+        const errorEnlace = () => setLinkError('El enlace no es válido, ha expirado o ya fue usado. Solicita uno nuevo.');
 
-            supabase.auth.getSession().then(({ data: { session } }) => {
-                if (session) {
-                    setReady(true);
-                    return;
-                }
-                supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' })
-                    .then(({ error }) => {
-                        if (error) {
-                            setLinkError('El enlace ha expirado o ya fue usado. Solicita uno nuevo.');
-                        } else {
-                            setReady(true);
-                        }
-                    });
-            });
+        // Se conserva la verificación en curso: el token es de un solo uso y el efecto puede ejecutarse dos veces
+        const tokenHash = params.get('token_hash');
+        if (tokenHash && !verificacion.current) {
+            window.history.replaceState({}, '', '/actualizar-password');
+            verificacion.current = supabase.auth.verifyOtp({ token_hash: tokenHash, type: 'recovery' })
+                .then(({ error }) => !error);
+        }
+        if (verificacion.current) {
+            verificacion.current.then((ok) => (ok ? setReady(true) : errorEnlace())).catch(errorEnlace);
             return;
         }
 
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            if (session) setReady(true);
-        });
-
-        const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
-            if (event === 'PASSWORD_RECOVERY') {
-                setReady(true);
-            }
-        });
-
-        return () => subscription.unsubscribe();
+        // getSession espera a que Supabase procese el enlace; si no hay sesión, el enlace no servía
+        supabase.auth.getSession()
+            .then(({ data: { session } }) => (session ? setReady(true) : errorEnlace()))
+            .catch(errorEnlace);
     }, []);
 
     const handleSubmit = async (e: React.FormEvent) => {

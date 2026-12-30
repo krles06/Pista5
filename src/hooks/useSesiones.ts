@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { getAuthenticatedUserId } from '@/lib/utils';
-import type { Sesion, SesionWithEjercicios, SesionEjercicioInsert } from '@/lib/types-sesiones';
+import type { Sesion, SesionWithEjercicios } from '@/lib/types-sesiones';
 import { useAuth } from './useAuth';
 
 // Fetch all sessions for a specific microcycle with their exercises
@@ -139,37 +139,14 @@ export function useCreateSesion() {
                 notas_sesion?: string;
             }>
         }) => {
-            const userId = await getAuthenticatedUserId();
-
-            // 1. Insert session
-            const { data: newSession, error: sessionError } = await supabase
-                .from('sesiones')
-                .insert([{ ...sesion, coach_id: userId }])
-                .select()
-                .single();
-
-            if (sessionError) throw sessionError;
-
-            // 2. Insert associated exercises if any
-            if (ejercicios && ejercicios.length > 0) {
-                const sessionExercises: SesionEjercicioInsert[] = ejercicios.map((ex, index) => ({
-                    id_sesion: newSession.id,
-                    id_ejercicio: ex.id_ejercicio,
-                    orden: index + 1,
-                    minutos: ex.minutos,
-                    numero_jugadores: ex.numero_jugadores,
-                    series: ex.series,
-                    notas_sesion: ex.notas_sesion
-                }));
-
-                const { error: junctionError } = await supabase
-                    .from('sesiones_ejercicios')
-                    .insert(sessionExercises);
-
-                if (junctionError) throw junctionError;
-            }
-
-            return newSession as Sesion;
+            // Sesión y ejercicios se guardan en una sola transacción
+            const { data, error } = await supabase.rpc('guardar_sesion', {
+                p_id: null,
+                p_sesion: sesion,
+                p_ejercicios: ejercicios ?? [],
+            });
+            if (error) throw error;
+            return data as Sesion;
         },
         onSuccess: (_, variables) => {
             queryClient.invalidateQueries({ queryKey: ['sesiones', variables.sesion.id_microciclo] });
@@ -185,12 +162,12 @@ export function useUpdateSesion() {
     return useMutation({
         mutationFn: async ({
             id,
-            updates,
+            sesion,
             ejercicios
         }: {
             id: string;
-            updates: Partial<Sesion>;
-            ejercicios?: Array<{
+            sesion: Omit<Sesion, 'id' | 'coach_id' | 'created_at' | 'updated_at'>;
+            ejercicios: Array<{
                 id_ejercicio: string;
                 minutos?: number;
                 numero_jugadores?: number;
@@ -198,50 +175,14 @@ export function useUpdateSesion() {
                 notas_sesion?: string;
             }>
         }) => {
-            const userId = await getAuthenticatedUserId();
-
-            // 1. Update session basic data
-            const { data: updatedSession, error: sessionError } = await supabase
-                .from('sesiones')
-                .update({ ...updates, updated_at: new Date().toISOString() })
-                .eq('id', id)
-                .eq('coach_id', userId)
-                .select()
-                .single();
-
-            if (sessionError) throw sessionError;
-
-            // 2. Update exercises association if provided
-            if (ejercicios !== undefined) {
-                // Delete previous associations
-                const { error: deleteError } = await supabase
-                    .from('sesiones_ejercicios')
-                    .delete()
-                    .eq('id_sesion', id);
-
-                if (deleteError) throw deleteError;
-
-                // Insert new ones
-                if (ejercicios.length > 0) {
-                    const sessionExercises: SesionEjercicioInsert[] = ejercicios.map((ex, index) => ({
-                        id_sesion: id,
-                        id_ejercicio: ex.id_ejercicio,
-                        orden: index + 1,
-                        minutos: ex.minutos,
-                        numero_jugadores: ex.numero_jugadores,
-                        series: ex.series,
-                        notas_sesion: ex.notas_sesion
-                    }));
-
-                    const { error: insertError } = await supabase
-                        .from('sesiones_ejercicios')
-                        .insert(sessionExercises);
-
-                    if (insertError) throw insertError;
-                }
-            }
-
-            return updatedSession as Sesion;
+            // Sesión y ejercicios se guardan en una sola transacción
+            const { data, error } = await supabase.rpc('guardar_sesion', {
+                p_id: id,
+                p_sesion: sesion,
+                p_ejercicios: ejercicios,
+            });
+            if (error) throw error;
+            return data as Sesion;
         },
         onSuccess: (data) => {
             queryClient.invalidateQueries({ queryKey: ['sesiones', data.id_microciclo] });

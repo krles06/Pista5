@@ -58,18 +58,18 @@ export function useCreateTemporada() {
         mutationFn: async (newTemporada: Omit<Temporada, 'id' | 'coach_id' | 'created_at'>) => {
             const userId = await getAuthenticatedUserId();
 
-            // Check if there is already an active season for today
-            const today = new Date().toISOString().split('T')[0];
-            const { data: existingSeasons, error: checkError } = await supabase
+            // Se puede preparar la próxima temporada, pero no solapar fechas
+            const { data: solapadas, error: checkError } = await supabase
                 .from('temporadas')
-                .select('id')
+                .select('temporada')
                 .eq('coach_id', userId)
-                .lte('fecha_inicio', today)
-                .gte('fecha_fin', today);
+                .lte('fecha_inicio', newTemporada.fecha_fin)
+                .gte('fecha_fin', newTemporada.fecha_inicio)
+                .limit(1);
 
             if (checkError) throw checkError;
-            if (existingSeasons && existingSeasons.length > 0) {
-                throw new Error('Ya tienes una temporada activa para las fechas de hoy. No puedes crear otra solapada.');
+            if (solapadas.length > 0) {
+                throw new Error(`Las fechas se solapan con la temporada "${solapadas[0].temporada}".`);
             }
 
             const { data, error } = await supabase

@@ -7,7 +7,7 @@ import { ArrowLeft, Save, Users, Check } from 'lucide-react';
 import { useCreatePartido, useUpdatePartido, usePartido } from '@/hooks/usePartidos';
 import { useJugadores } from '@/hooks/useJugadores';
 import { useTemporadas } from '@/hooks/useTemporadas';
-import type { PartidoInsert, PartidoUpdate, AlineacionUpdate } from '@/lib/types-partidos';
+import type { PartidoInsert, AlineacionUpdate } from '@/lib/types-partidos';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -46,8 +46,8 @@ export default function PartidoForm() {
         fecha: format(new Date(), 'yyyy-MM-dd'),
         rival: '',
         condicion: 'local',
-        goles_local: 0,
-        goles_visitante: 0,
+        goles_local: null,
+        goles_visitante: null,
         notas_tacticas: '',
         tipo_partido: 'Liga',
     });
@@ -62,8 +62,8 @@ export default function PartidoForm() {
                 fecha: partidoData.fecha.split('T')[0],
                 rival: partidoData.rival || '',
                 condicion: partidoData.condicion,
-                goles_local: partidoData.goles_local || 0,
-                goles_visitante: partidoData.goles_visitante || 0,
+                goles_local: partidoData.goles_local,
+                goles_visitante: partidoData.goles_visitante,
                 notas_tacticas: partidoData.notas_tacticas || '',
                 tipo_partido: partidoData.tipo_partido || 'Liga',
             });
@@ -88,7 +88,7 @@ export default function PartidoForm() {
         const { name, value, type } = e.target as HTMLInputElement;
         setFormData(prev => ({
             ...prev,
-            [name]: type === 'number' ? parseInt(value) : value
+            [name]: type === 'number' ? (value === '' ? null : parseInt(value)) : value
         }));
     };
 
@@ -114,11 +114,16 @@ export default function PartidoForm() {
             return;
         }
 
+        if ((formData.goles_local == null) !== (formData.goles_visitante == null)) {
+            toast.error('Rellena los dos marcadores, o deja ambos vacíos si aún no se ha jugado');
+            return;
+        }
+
         try {
             if (isEditing && id) {
                 await updateMutation.mutateAsync({
                     id,
-                    updates: formData as PartidoUpdate,
+                    partido: formData,
                     alineacion
                 });
                 toast.success('Partido actualizado');
@@ -241,7 +246,8 @@ export default function PartidoForm() {
                                     <Label className="text-[10px] uppercase tracking-widest text-muted-foreground font-black">Goles {formData.condicion === 'local' ? 'Nosotros' : 'Rival'}</Label>
                                     <Input
                                         type="number" name="goles_local"
-                                        value={formData.goles_local || 0}
+                                        min={0} placeholder="–"
+                                        value={formData.goles_local ?? ''}
                                         onChange={handleChange}
                                         className="bg-card border-border text-center text-3xl font-black h-16 w-24 mx-auto rounded-xl"
                                     />
@@ -250,12 +256,15 @@ export default function PartidoForm() {
                                     <Label className="text-[10px] uppercase tracking-widest text-muted-foreground font-black">Goles {formData.condicion === 'visitante' ? 'Nosotros' : 'Rival'}</Label>
                                     <Input
                                         type="number" name="goles_visitante"
-                                        value={formData.goles_visitante || 0}
+                                        min={0} placeholder="–"
+                                        value={formData.goles_visitante ?? ''}
                                         onChange={handleChange}
                                         className="bg-card border-border text-center text-3xl font-black h-16 w-24 mx-auto rounded-xl"
                                     />
                                 </div>
                             </div>
+
+                            <p className="text-xs text-center text-muted-foreground">Deja el marcador vacío si el partido aún no se ha jugado.</p>
 
                             <div className="space-y-2">
                                 <Label htmlFor="notas_tacticas" className="text-muted-foreground">Notas Tácticas / Crónica</Label>

@@ -8,6 +8,7 @@ import { toast } from 'sonner';
 import { usePartidos, useDeletePartido } from '@/hooks/usePartidos';
 import { useTemporadas } from '@/hooks/useTemporadas';
 
+import { getResultado } from '@/lib/partidos';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -114,9 +115,7 @@ export default function PartidosPage() {
             ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {partidos.map((partido) => {
-                        const isWin = (partido.condicion === 'local' && (partido.goles_local || 0) > (partido.goles_visitante || 0)) ||
-                            (partido.condicion === 'visitante' && (partido.goles_visitante || 0) > (partido.goles_local || 0));
-                        const isDraw = (partido.goles_local || 0) === (partido.goles_visitante || 0);
+                        const resultado = getResultado(partido);
 
                         return (
                             <Card key={partido.id} className="border-border bg-card hover:border-emerald-500/50 transition-all shadow-xl group overflow-hidden">
@@ -128,8 +127,8 @@ export default function PartidosPage() {
                                                 {format(new Date(partido.fecha), "PPP", { locale: es })}
                                             </span>
                                         </div>
-                                        <Badge variant="outline" className={`text-[10px] h-5 font-bold uppercase ${isWin ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : isDraw ? 'bg-zinc-500/10 text-muted-foreground border-zinc-500/20' : 'bg-red-500/10 text-red-500 border-red-500/20'}`}>
-                                            {isWin ? 'Victoria' : isDraw ? 'Empate' : 'Derrota'}
+                                        <Badge variant="outline" className={`text-[10px] h-5 font-bold uppercase ${resultado.clase}`}>
+                                            {resultado.texto}
                                         </Badge>
                                     </div>
 
@@ -144,9 +143,9 @@ export default function PartidosPage() {
                                         </div>
 
                                         <div className="flex items-center gap-2">
-                                            <span className="text-3xl font-black text-foreground">{partido.goles_local || 0}</span>
+                                            <span className="text-3xl font-black text-foreground">{partido.goles_local ?? '–'}</span>
                                             <span className="text-muted-foreground font-black">-</span>
-                                            <span className="text-3xl font-black text-foreground">{partido.goles_visitante || 0}</span>
+                                            <span className="text-3xl font-black text-foreground">{partido.goles_visitante ?? '–'}</span>
                                         </div>
 
                                         <div className="flex-1 text-center flex flex-col items-center gap-1 min-w-0">

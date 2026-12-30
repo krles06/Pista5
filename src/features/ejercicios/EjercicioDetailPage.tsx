@@ -238,7 +238,7 @@ export default function EjercicioDetailPage() {
                     <AlertDialogHeader>
                         <AlertDialogTitle>¿Eliminar Ejercicio?</AlertDialogTitle>
                         <AlertDialogDescription className="text-muted-foreground">
-                            Esta acción no se puede deshacer. El ejercicio se eliminará permanentemente.
+                            El ejercicio también desaparecerá de todas las sesiones que lo usan, incluidas las ya realizadas. Esta acción no se puede deshacer.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

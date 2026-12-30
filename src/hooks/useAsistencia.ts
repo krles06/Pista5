@@ -33,30 +33,12 @@ export function useUpdateAsistencia() {
         mutationFn: async ({ id_sesion, asistencia }: { id_sesion: string, asistencia: AsistenciaUpdate[] }) => {
             if (!coach) throw new Error('No coach found');
 
-            // 1. Delete existing for this session
-            const { error: dError } = await supabase
-                .from('asistencia_sesion')
-                .delete()
-                .eq('id_sesion', id_sesion);
-
-            if (dError) throw dError;
-
-            // 2. Insert new ones
-            if (asistencia.length > 0) {
-                const rows = asistencia.map(a => ({
-                    id_sesion,
-                    id_jugador: a.id_jugador,
-                    asistio: a.asistio,
-                    rpe: a.rpe,
-                    observaciones: a.observaciones
-                }));
-
-                const { error: iError } = await supabase
-                    .from('asistencia_sesion')
-                    .insert(rows);
-
-                if (iError) throw iError;
-            }
+            // Reemplaza la lista completa en una sola transacción
+            const { error } = await supabase.rpc('guardar_asistencia', {
+                p_id_sesion: id_sesion,
+                p_asistencia: asistencia,
+            });
+            if (error) throw error;
         },
         onSuccess: (_, variables) => {
             queryClient.invalidateQueries({ queryKey: ['asistencia', variables.id_sesion] });

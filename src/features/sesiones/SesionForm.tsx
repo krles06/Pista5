@@ -156,6 +156,11 @@ export default function SesionForm() {
             return;
         }
 
+        if (!formData.id_temporada) {
+            toast.error('No se ha podido cargar la temporada de este microciclo. Recarga la página e inténtalo de nuevo.');
+            return;
+        }
+
         try {
             // Prepare exercises with their metadata
             const exercisesPayload = selectedExercises.map(ex => ({
@@ -171,7 +176,7 @@ export default function SesionForm() {
             if (isEditing && id) {
                 await updateMutation.mutateAsync({
                     id,
-                    updates: dataToSave as Partial<Sesion>,
+                    sesion: dataToSave,
                     ejercicios: exercisesPayload
                 });
                 toast.success('Sesión actualizada');

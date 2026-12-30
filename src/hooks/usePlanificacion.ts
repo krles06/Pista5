@@ -243,17 +243,16 @@ export function useActiveMicrociclo() {
             
             
             // Check all Microcycles for the coach
-            const { data: allMicros } = await supabase
+            const { data: allMicros, error } = await supabase
                 .from('microciclos')
-                .select('*')
+                .select('*, mesociclos:id_mesociclo(id_macrociclo, macrociclos:id_macrociclo(id_temporada))')
                 .eq('coach_id', userId);
+            if (error) throw error;
 
             // Original logic for active micro
             const active = allMicros?.find(m => m.fecha_inicio <= today && m.fecha_fin >= today);
 
-            return active as any;
-
-            return active as any;
+            return (active ?? null) as any;
         },
         enabled: !!session?.user?.id,
     });

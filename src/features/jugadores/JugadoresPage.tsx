@@ -264,7 +264,7 @@ export default function JugadoresPage() {
                     <AlertDialogHeader>
                         <AlertDialogTitle>¿Eliminar Jugador?</AlertDialogTitle>
                         <AlertDialogDescription className="text-muted-foreground">
-                            Esta acción eliminará permanentemente al jugador de tu base de datos.
+                            Se eliminará al jugador junto con toda su asistencia a entrenamientos y sus alineaciones en partidos. Esta acción no se puede deshacer.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>

@@ -6,6 +6,7 @@ import { ArrowLeft, Calendar, Home, ExternalLink, Users, ClipboardList, Edit, Tr
 import { useState } from 'react';
 
 import { usePartido, useDeletePartido } from '@/hooks/usePartidos';
+import { getResultado } from '@/lib/partidos';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -58,9 +59,7 @@ export default function PartidoDetailPage() {
         }
     };
 
-    const isWin = (partido.condicion === 'local' && (partido.goles_local || 0) > (partido.goles_visitante || 0)) ||
-        (partido.condicion === 'visitante' && (partido.goles_visitante || 0) > (partido.goles_local || 0));
-    const isDraw = (partido.goles_local || 0) === (partido.goles_visitante || 0);
+    const resultado = getResultado(partido);
 
     const titulares = partido.alineacion?.filter(a => a.es_titular) || [];
     const suplentes = partido.alineacion?.filter(a => !a.es_titular) || [];
@@ -80,8 +79,8 @@ export default function PartidoDetailPage() {
                     </Button>
                     <div>
                         <div className="flex items-center gap-2 mb-2">
-                            <Badge className={`uppercase tracking-widest text-[10px] font-black ${isWin ? 'bg-emerald-500/10 text-emerald-500 border-emerald-500/20' : isDraw ? 'bg-zinc-500/10 text-muted-foreground border-zinc-500/20' : 'bg-red-500/10 text-red-500 border-red-500/20'}`}>
-                                {isWin ? 'Victoria' : isDraw ? 'Empate' : 'Derrota'}
+                            <Badge className={`uppercase tracking-widest text-[10px] font-black ${resultado.clase}`}>
+                                {resultado.texto}
                             </Badge>
                             {partido.tipo_partido && (
                                 <Badge className="bg-muted text-muted-foreground border-border uppercase tracking-widest text-[10px]">
@@ -133,9 +132,9 @@ export default function PartidoDetailPage() {
                     </div>
 
                     <div className="flex items-center gap-4 px-6">
-                        <span className="text-6xl font-black text-foreground">{partido.goles_local ?? 0}</span>
+                        <span className="text-6xl font-black text-foreground">{partido.goles_local ?? '–'}</span>
                         <span className="text-2xl text-muted-foreground font-black">—</span>
-                        <span className="text-6xl font-black text-foreground">{partido.goles_visitante ?? 0}</span>
+                        <span className="text-6xl font-black text-foreground">{partido.goles_visitante ?? '–'}</span>
                     </div>
 
                     <div className="flex-1 text-center flex flex-col items-center gap-2">
