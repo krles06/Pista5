@@ -86,7 +86,7 @@ export default function ActualizarPasswordPage() {
             <div className="min-h-screen flex items-center justify-center bg-background p-4">
                 <div className="text-center space-y-4 max-w-sm">
                     <p className="text-destructive font-semibold">{linkError}</p>
-                    <Button variant="outline" onClick={() => navigate('/forgot-password')}>
+                    <Button variant="outline" onClick={() => navigate('/recuperar-password')}>
                         Solicitar nuevo enlace
                     </Button>
                 </div>
