@@ -1,70 +1,88 @@
+import { Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { ErrorBoundary } from '@/components/shared/ErrorBoundary';
 import { Toaster } from 'sonner';
 import { AuthProvider, useAuth } from '@/hooks/useAuth';
-
-// Layouts and Auth
 import AppLayout from '@/components/layout/AppLayout';
 import ProtectedRoute from '@/components/shared/ProtectedRoute';
 import { OnboardingModal } from '@/components/shared/OnboardingModal';
+import { lazyPage, preloadPages } from '@/lib/lazy-page';
 
 // Auth Pages
-import LoginPage from '@/features/auth/LoginPage';
-import RegisterPage from '@/features/auth/RegisterPage';
-import ForgotPasswordPage from '@/features/auth/ForgotPasswordPage';
-import ProfilePage from '@/features/auth/ProfilePage';
-import VerificacionEmailPage from '@/features/auth/VerificacionEmailPage';
-import ActualizarPasswordPage from '@/features/auth/ActualizarPasswordPage';
+const LoginPage = lazyPage(() => import('@/features/auth/LoginPage'));
+const RegisterPage = lazyPage(() => import('@/features/auth/RegisterPage'));
+const ForgotPasswordPage = lazyPage(() => import('@/features/auth/ForgotPasswordPage'));
+const ProfilePage = lazyPage(() => import('@/features/auth/ProfilePage'));
+const VerificacionEmailPage = lazyPage(() => import('@/features/auth/VerificacionEmailPage'));
+const ActualizarPasswordPage = lazyPage(() => import('@/features/auth/ActualizarPasswordPage'));
 
 // Temporadas Pages
-import TemporadasPage from '@/features/temporadas/TemporadasPage';
-import TemporadaForm from '@/features/temporadas/TemporadaForm';
-import TemporadaDetailPage from '@/features/temporadas/TemporadaDetailPage';
+const TemporadasPage = lazyPage(() => import('@/features/temporadas/TemporadasPage'));
+const TemporadaForm = lazyPage(() => import('@/features/temporadas/TemporadaForm'));
+const TemporadaDetailPage = lazyPage(() => import('@/features/temporadas/TemporadaDetailPage'));
 
 // Planificacion Pages
-import PlanificacionPage from '@/features/planificacion/PlanificacionPage';
+const PlanificacionPage = lazyPage(() => import('@/features/planificacion/PlanificacionPage'));
 
 // Ejercicios Pages
-import EjerciciosPage from '@/features/ejercicios/EjerciciosPage';
-import EjercicioForm from '@/features/ejercicios/EjercicioForm';
-import EjercicioDetailPage from '@/features/ejercicios/EjercicioDetailPage';
+const EjerciciosPage = lazyPage(() => import('@/features/ejercicios/EjerciciosPage'));
+const EjercicioForm = lazyPage(() => import('@/features/ejercicios/EjercicioForm'));
+const EjercicioDetailPage = lazyPage(() => import('@/features/ejercicios/EjercicioDetailPage'));
 
 // Sesiones Pages
-import SesionesPage from '@/features/sesiones/SesionesPage';
-import SesionForm from '@/features/sesiones/SesionForm';
-import SesionDetailPage from '@/features/sesiones/SesionDetailPage';
+const SesionesPage = lazyPage(() => import('@/features/sesiones/SesionesPage'));
+const SesionForm = lazyPage(() => import('@/features/sesiones/SesionForm'));
+const SesionDetailPage = lazyPage(() => import('@/features/sesiones/SesionDetailPage'));
 
 // Jugadores Pages
-import JugadoresPage from '@/features/jugadores/JugadoresPage';
-import JugadorForm from '@/features/jugadores/JugadorForm';
-import JugadorDetailPage from '@/features/jugadores/JugadorDetailPage';
+const JugadoresPage = lazyPage(() => import('@/features/jugadores/JugadoresPage'));
+const JugadorForm = lazyPage(() => import('@/features/jugadores/JugadorForm'));
+const JugadorDetailPage = lazyPage(() => import('@/features/jugadores/JugadorDetailPage'));
 
 // Partidos Pages
-import PartidosPage from '@/features/partidos/PartidosPage';
-import PartidoForm from '@/features/partidos/PartidoForm';
-import PartidoDetailPage from '@/features/partidos/PartidoDetailPage';
+const PartidosPage = lazyPage(() => import('@/features/partidos/PartidosPage'));
+const PartidoForm = lazyPage(() => import('@/features/partidos/PartidoForm'));
+const PartidoDetailPage = lazyPage(() => import('@/features/partidos/PartidoDetailPage'));
 
 // Calendario
-import CalendarioPage from '@/features/calendario/CalendarioPage';
+const CalendarioPage = lazyPage(() => import('@/features/calendario/CalendarioPage'));
 
 // Dashboard
-import DashboardPage from '@/features/dashboard/DashboardPage';
+const DashboardPage = lazyPage(() => import('@/features/dashboard/DashboardPage'));
 
 // Static Pages
-import ContactoPage from '@/features/contacto/ContactoPage';
-import TerminosPage from '@/features/terminos/TerminosPage';
-import PrivacidadPage from '@/features/privacidad/PrivacidadPage';
-import LandingPage from '@/features/landing/LandingPage';
-import NotFoundPage from '@/features/errors/NotFoundPage';
+const ContactoPage = lazyPage(() => import('@/features/contacto/ContactoPage'));
+const TerminosPage = lazyPage(() => import('@/features/terminos/TerminosPage'));
+const PrivacidadPage = lazyPage(() => import('@/features/privacidad/PrivacidadPage'));
+const LandingPage = lazyPage(() => import('@/features/landing/LandingPage'));
+const NotFoundPage = lazyPage(() => import('@/features/errors/NotFoundPage'));
+
+function PageSpinner({ fullScreen = false }: { fullScreen?: boolean }) {
+  return (
+    <div className={`${fullScreen ? 'min-h-screen bg-background' : 'min-h-[50vh]'} flex items-center justify-center`}>
+      <div className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-500 border-t-transparent" />
+    </div>
+  );
+}
+
+// El menú sigue visible mientras carga la página
+function LayoutRoute() {
+  useEffect(() => {
+    const timer = setTimeout(preloadPages, 2000);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <AppLayout>
+      <Suspense fallback={<PageSpinner />}><Outlet /></Suspense>
+    </AppLayout>
+  );
+}
 
 // Landing route: shows landing if not logged in, dashboard if logged in
 function HomeRoute() {
   const { session, loading } = useAuth();
-  if (loading) return (
-    <div className="min-h-screen bg-background flex items-center justify-center">
-      <div className="h-8 w-8 animate-spin rounded-full border-4 border-emerald-500 border-t-transparent" />
-    </div>
-  );
+  if (loading) return <PageSpinner fullScreen />;
   return session ? <Navigate to="/dashboard" replace /> : <LandingPage />;
 }
 
@@ -73,6 +91,7 @@ function App() {
     <ErrorBoundary>
       <AuthProvider>
         <BrowserRouter>
+          <Suspense fallback={<PageSpinner fullScreen />}>
           <Routes>
             {/* Landing */}
             <Route path="/" element={<HomeRoute />} />
@@ -89,7 +108,7 @@ function App() {
 
             {/* Protected Routes */}
             <Route element={<ProtectedRoute />}>
-              <Route element={<AppLayout><Outlet /></AppLayout>}>
+              <Route element={<LayoutRoute />}>
                 <Route path="/dashboard" element={<><DashboardPage /><OnboardingModal /></>} />
                 <Route path="/profile" element={<ProfilePage />} />
                 <Route path="/perfil" element={<ProfilePage />} />
@@ -142,6 +161,7 @@ function App() {
             {/* 404 — must be last */}
             <Route path="*" element={<NotFoundPage />} />
           </Routes>
+          </Suspense>
           <Toaster richColors position="top-right" theme="dark" />
         </BrowserRouter>
       </AuthProvider>
