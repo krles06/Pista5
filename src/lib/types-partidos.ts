@@ -22,6 +22,9 @@ export interface PartidoJugador {
     id_jugador: string;
     es_titular: boolean;
     minutos_jugados: number;
+    goles: number;
+    amarillas: number;
+    rojas: number;
     jugador?: {
         nombre: string;
         posicion: string;
@@ -35,5 +38,8 @@ export interface PartidoWithDetalles extends Partido {
 export interface AlineacionUpdate {
     id_jugador: string;
     es_titular: boolean;
-    minutos_jugados?: number;
+    minutos_jugados: number;
+    goles: number;
+    amarillas: number;
+    rojas: number;
 }

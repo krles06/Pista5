@@ -24,6 +24,15 @@ import {
 } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
+type CampoJugador = 'minutos_jugados' | 'goles' | 'amarillas' | 'rojas';
+
+const CAMPOS_JUGADOR: { campo: CampoJugador; etiqueta: string; nombre: string; max: number }[] = [
+    { campo: 'minutos_jugados', etiqueta: 'Min.', nombre: 'Minutos', max: 100 },
+    { campo: 'goles', etiqueta: 'Goles', nombre: 'Goles', max: 99 },
+    { campo: 'amarillas', etiqueta: 'Amar.', nombre: 'Amarillas', max: 2 },
+    { campo: 'rojas', etiqueta: 'Roja', nombre: 'Rojas', max: 1 },
+];
+
 export default function PartidoForm() {
     const { id } = useParams<{ id: string }>();
     const [searchParams] = useSearchParams();
@@ -71,7 +80,10 @@ export default function PartidoForm() {
             setAlineacion(partidoData.alineacion.map((a: any) => ({
                 id_jugador: a.id_jugador,
                 es_titular: a.es_titular,
-                minutos_jugados: a.minutos_jugados
+                minutos_jugados: a.minutos_jugados ?? 0,
+                goles: a.goles ?? 0,
+                amarillas: a.amarillas ?? 0,
+                rojas: a.rojas ?? 0
             })));
         } else if (seasonId) {
             setSelectedTemporada(seasonId);
@@ -97,7 +109,7 @@ export default function PartidoForm() {
             if (prev.find(a => a.id_jugador === jugadorId)) {
                 return prev.filter(a => a.id_jugador !== jugadorId);
             }
-            return [...prev, { id_jugador: jugadorId, es_titular: false, minutos_jugados: 0 }];
+            return [...prev, { id_jugador: jugadorId, es_titular: false, minutos_jugados: 0, goles: 0, amarillas: 0, rojas: 0 }];
         });
     };
 
@@ -105,6 +117,11 @@ export default function PartidoForm() {
         setAlineacion(prev => prev.map(a =>
             a.id_jugador === jugadorId ? { ...a, es_titular: !a.es_titular } : a
         ));
+    };
+
+    const cambiarDato = (jugadorId: string, campo: CampoJugador, texto: string, max: number) => {
+        const valor = Math.min(max, parseInt(texto.replace(/\D/g, '')) || 0);
+        setAlineacion(prev => prev.map(a => a.id_jugador === jugadorId ? { ...a, [campo]: valor } : a));
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -293,7 +310,7 @@ export default function PartidoForm() {
                                     {alineacion.length} Seleccionados
                                 </Badge>
                             </div>
-                            <CardDescription>Marca los jugadores que han participado.</CardDescription>
+                            <CardDescription>Marca quién ha participado y apunta sus datos.</CardDescription>
                         </CardHeader>
                         <ScrollArea className="flex-1">
                             <div className="p-4 space-y-2">
@@ -305,9 +322,10 @@ export default function PartidoForm() {
                                         return (
                                             <div
                                                 key={jugador.id}
-                                                className={`flex items-center justify-between p-3 rounded-xl border transition-all cursor-pointer ${isInAlineacion ? 'bg-emerald-500/5 border-emerald-500/20 shadow-inner' : 'bg-background/30 border-border hover:border-border'}`}
+                                                className={`p-3 rounded-xl border transition-all cursor-pointer ${isInAlineacion ? 'bg-emerald-500/5 border-emerald-500/20 shadow-inner' : 'bg-background/30 border-border hover:border-border'}`}
                                                 onClick={() => togglePlayer(jugador.id)}
                                             >
+                                                <div className="flex items-center justify-between">
                                                 <div className="flex items-center gap-3">
                                                     <div className={`h-8 w-8 rounded-lg flex items-center justify-center text-xs font-bold transition-colors ${isInAlineacion ? 'bg-emerald-600 text-white' : 'bg-muted text-muted-foreground'}`}>
                                                         {isInAlineacion ? <Check className="h-4 w-4" /> : jugador.posicion?.[0] || 'J'}
@@ -328,6 +346,25 @@ export default function PartidoForm() {
                                                     >
                                                         {isInAlineacion.es_titular ? 'TITULAR' : 'SUPLENTE'}
                                                     </Button>
+                                                )}
+                                                </div>
+
+                                                {isInAlineacion && (
+                                                    <div className="grid grid-cols-4 gap-2 mt-3 cursor-default" onClick={(e) => e.stopPropagation()}>
+                                                        {CAMPOS_JUGADOR.map(({ campo, etiqueta, nombre, max }) => (
+                                                            <label key={campo} className="space-y-1 text-center">
+                                                                <span className="block text-[11px] text-muted-foreground">{etiqueta}</span>
+                                                                <Input
+                                                                    inputMode="numeric"
+                                                                    aria-label={`${nombre} de ${jugador.nombre}`}
+                                                                    placeholder="0"
+                                                                    value={isInAlineacion[campo] || ''}
+                                                                    onChange={(e) => cambiarDato(jugador.id, campo, e.target.value, max)}
+                                                                    className="h-9 px-1 text-center bg-background border-border"
+                                                                />
+                                                            </label>
+                                                        ))}
+                                                    </div>
                                                 )}
                                             </div>
                                         );

@@ -7,6 +7,7 @@ import { useState } from 'react';
 
 import { usePartido, useDeletePartido } from '@/hooks/usePartidos';
 import { getResultado } from '@/lib/partidos';
+import type { PartidoJugador } from '@/lib/types-partidos';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -20,6 +21,16 @@ import {
     AlertDialogHeader,
     AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+
+function DatosJugador({ j }: { j: PartidoJugador }) {
+    const datos = [
+        j.goles > 0 && `${j.goles} ${j.goles === 1 ? 'gol' : 'goles'}`,
+        j.amarillas > 0 && `${j.amarillas} ${j.amarillas === 1 ? 'amarilla' : 'amarillas'}`,
+        j.rojas > 0 && 'roja',
+        `${j.minutos_jugados}'`,
+    ].filter(Boolean);
+    return <span className="text-xs font-bold text-muted-foreground text-right">{datos.join(' · ')}</span>;
+}
 
 export default function PartidoDetailPage() {
     const { id } = useParams<{ id: string }>();
@@ -178,7 +189,7 @@ export default function PartidoDetailPage() {
                                                 <span className="text-xs text-muted-foreground ml-2">{jugador.jugador?.posicion}</span>
                                             </div>
                                         </div>
-                                        <span className="text-xs font-bold text-muted-foreground">{jugador.minutos_jugados}'</span>
+                                        <DatosJugador j={jugador} />
                                     </div>
                                 ))}
                             </div>
@@ -214,7 +225,7 @@ export default function PartidoDetailPage() {
                                                 <span className="text-xs text-muted-foreground ml-2">{jugador.jugador?.posicion}</span>
                                             </div>
                                         </div>
-                                        <span className="text-xs font-bold text-muted-foreground">{jugador.minutos_jugados}'</span>
+                                        <DatosJugador j={jugador} />
                                     </div>
                                 ))}
                             </div>

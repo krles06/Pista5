@@ -36,6 +36,7 @@ const SesionDetailPage = lazyPage(() => import('@/features/sesiones/SesionDetail
 
 // Jugadores Pages
 const JugadoresPage = lazyPage(() => import('@/features/jugadores/JugadoresPage'));
+const EstadisticasPage = lazyPage(() => import('@/features/jugadores/EstadisticasPage'));
 const JugadorForm = lazyPage(() => import('@/features/jugadores/JugadorForm'));
 const JugadorDetailPage = lazyPage(() => import('@/features/jugadores/JugadorDetailPage'));
 
@@ -141,6 +142,7 @@ function App() {
                 {/* Jugadores Routes */}
                 <Route path="/jugadores" element={<JugadoresPage />} />
                 <Route path="/temporadas/:id_temporada/jugadores" element={<JugadoresPage />} />
+                <Route path="/jugadores/estadisticas" element={<EstadisticasPage />} />
                 <Route path="/jugadores/nuevo" element={<JugadorForm />} />
                 <Route path="/jugadores/:id" element={<JugadorDetailPage />} />
                 <Route path="/jugadores/:id/editar" element={<JugadorForm />} />

@@ -10,10 +10,10 @@ import {
     ShieldAlert,
     ShieldCheck,
     Clipboard,
-    User,
     Star
 } from 'lucide-react';
 
+import { EstadisticasJugador } from './EstadisticasJugador';
 import { useJugador } from '@/hooks/useJugadores';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -142,18 +142,7 @@ export default function JugadorDetailPage() {
                         </CardContent>
                     </Card>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                        <Card className="border-border bg-card/50 p-6 flex flex-col items-center justify-center text-center">
-                            <User className="h-8 w-8 text-muted-foreground mb-2" />
-                            <h4 className="text-xs font-bold uppercase text-muted-foreground tracking-widest">Partidos jugados</h4>
-                            <p className="text-3xl font-bold text-foreground mt-1">--</p>
-                        </Card>
-                        <Card className="border-border bg-card/50 p-6 flex flex-col items-center justify-center text-center">
-                            <ShieldCheck className="h-8 w-8 text-muted-foreground mb-2" />
-                            <h4 className="text-xs font-bold uppercase text-muted-foreground tracking-widest">Asistencia entreno</h4>
-                            <p className="text-3xl font-bold text-foreground mt-1">--%</p>
-                        </Card>
-                    </div>
+                    <EstadisticasJugador jugador={j} />
                 </div>
 
             </div>

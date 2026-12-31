@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import {
+    BarChart3,
     Plus,
     Search,
     User,
@@ -86,6 +87,15 @@ export default function JugadoresPage() {
                         </p>
                     </div>
                 </div>
+                <div className="flex flex-wrap gap-2">
+                <Button
+                    variant="outline"
+                    className="border-border bg-card"
+                    onClick={() => navigate(`/jugadores/estadisticas${id_temporada ? `?temporada=${id_temporada}` : ''}`)}
+                >
+                    <BarChart3 className="mr-2 h-4 w-4" />
+                    Estadísticas
+                </Button>
                 <Button
                     onClick={() => navigate(`/jugadores/nuevo${id_temporada ? `?temporada=${id_temporada}` : ''}`)}
                     className="bg-emerald-600 hover:bg-emerald-700 text-white"
@@ -93,6 +103,7 @@ export default function JugadoresPage() {
                     <Plus className="mr-2 h-4 w-4" />
                     Nuevo Jugador
                 </Button>
+                </div>
             </div>
 
             {/* Toolbar */}
