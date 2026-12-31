@@ -3,6 +3,8 @@ import { toast } from 'sonner';
 import { ArrowLeft, Clock, Users, Maximize2, Map, LayoutGrid, Target, Play, Edit, Trash2 } from 'lucide-react';
 
 import { useEjercicio, useDeleteEjercicio } from '@/hooks/useEjercicios';
+import { PizarraView } from '@/components/shared/PizarraView';
+import { leerPizarra } from '@/lib/pizarra';
 import { StorageImage } from '@/components/ui/storage-image';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -119,6 +121,7 @@ export default function EjercicioDetailPage() {
                 <div className="lg:col-span-2 space-y-6 shrink-0">
 
                     <Card className="border-border bg-card shadow-xl overflow-hidden rounded-2xl">
+                        <PizarraView dato={ejercicio.pizarra} className="w-full" />
                         {ejercicio.url_imagen || ejercicio.fichero_imagen ? (
                             <StorageImage
                                 path={ejercicio.url_imagen || ejercicio.fichero_imagen}
@@ -126,7 +129,7 @@ export default function EjercicioDetailPage() {
                                 alt={ejercicio.titulo}
                                 className="w-full aspect-video object-contain bg-background"
                             />
-                        ) : (
+                        ) : !leerPizarra(ejercicio.pizarra) && (
                             <div className="w-full aspect-video bg-background flex flex-col items-center justify-center text-muted-foreground border-b border-border/50">
                                 <LayoutGrid className="h-16 w-16 mb-4 opacity-50" />
                                 <p>Sin imagen representativa</p>

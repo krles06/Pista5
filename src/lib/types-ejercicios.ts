@@ -1,3 +1,5 @@
+import type { Pizarra } from './pizarra';
+
 export interface Ejercicio {
     id: string;
     coach_id: string;
@@ -21,6 +23,7 @@ export interface Ejercicio {
     url_imagen: string | null;
     fichero_imagen: string | null;
     url_video: string | null;
+    pizarra?: Pizarra | null;
     es_portero: boolean;
     created_at: string;
     updated_at: string;

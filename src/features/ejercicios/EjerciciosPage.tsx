@@ -5,7 +5,7 @@ import { Plus, Search, LayoutGrid, List as ListIcon, Trash2, Edit } from 'lucide
 
 import { useEjercicios, useDeleteEjercicio } from '@/hooks/useEjercicios';
 import type { Ejercicio } from '@/lib/types-ejercicios';
-import { StorageImage } from '@/components/ui/storage-image';
+import { EjercicioVisual } from '@/components/shared/PizarraView';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -302,18 +302,16 @@ function EjercicioCard({
             onClick={onClick}
         >
             <div className="aspect-video w-full bg-background relative overflow-hidden border-b border-border">
-                {ejercicio.url_imagen || ejercicio.fichero_imagen ? (
-                    <StorageImage
-                        path={ejercicio.url_imagen || ejercicio.fichero_imagen}
-                        bucket="ejercicios-imagenes"
-                        alt={ejercicio.titulo}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                ) : (
-                    <div className="absolute inset-0 flex items-center justify-center">
-                        <LayoutGrid className="h-10 w-10 text-muted-foreground" />
-                    </div>
-                )}
+                <EjercicioVisual
+                    ejercicio={ejercicio}
+                    alt={ejercicio.titulo}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    vacio={(
+                        <div className="absolute inset-0 flex items-center justify-center">
+                            <LayoutGrid className="h-10 w-10 text-muted-foreground" />
+                        </div>
+                    )}
+                />
                 <div className="absolute top-3 right-3 flex gap-2">
                     <Badge className="bg-background/60 backdrop-blur-md text-emerald-400 border border-emerald-500/20 font-medium">
                         {ejercicio.etapa_sesion}

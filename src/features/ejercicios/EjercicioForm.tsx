@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react';
+import { lazy, Suspense, useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'sonner';
-import { ArrowLeft, Save } from 'lucide-react';
+import { ArrowLeft, PenLine, Save } from 'lucide-react';
+import { PizarraView } from '@/components/shared/PizarraView';
+import { leerPizarra, type Pizarra } from '@/lib/pizarra';
 import { ImageUpload } from '@/components/shared/ImageUpload';
 import { CategorySelect } from '@/components/ui/CategorySelect';
 
@@ -31,6 +33,8 @@ import {
     NUMERO_JUGADORES
 } from '@/lib/constants';
 
+const PizarraEditor = lazy(() => import('./PizarraEditor').then((m) => ({ default: m.PizarraEditor })));
+
 const ETAPAS_SESION = [
     'Calentamiento',
     'Parte Principal',
@@ -52,6 +56,11 @@ export default function EjercicioForm({ esPorteros = false }: EjercicioFormProps
 
     const [imageFile, setImageFile] = useState<File | null>(null);
     const [imagePreview, setImagePreview] = useState<string | null>(null);
+
+    // undefined = sin tocar; null = quitar el dibujo
+    const [nuevaPizarra, setNuevaPizarra] = useState<Pizarra | null | undefined>(undefined);
+    const [editandoPizarra, setEditandoPizarra] = useState(false);
+    const pizarra = nuevaPizarra === undefined ? leerPizarra(ejercicio?.pizarra) : nuevaPizarra;
 
     const [formData, setFormData] = useState({
         titulo: '',
@@ -133,7 +142,8 @@ export default function EjercicioForm({ esPorteros = false }: EjercicioFormProps
             duracion_minutos: formData.duracion_minutos ? parseInt(formData.duracion_minutos) : null,
             n_jugadores: formData.n_jugadores ? parseInt(formData.n_jugadores) : null,
             // Si estamos editando y quitamos la imagen (imagePreview es null y no hay imageFile nuevo), ponemos url_imagen a null
-            ...(isEditing && !imagePreview && !imageFile ? { url_imagen: null } : {})
+            ...(isEditing && !imagePreview && !imageFile ? { url_imagen: null } : {}),
+            ...(nuevaPizarra !== undefined ? { pizarra: nuevaPizarra } : {})
         } as any;
 
         try {
@@ -401,6 +411,20 @@ export default function EjercicioForm({ esPorteros = false }: EjercicioFormProps
                     <div className="space-y-6">
                         <Card className="border-border bg-card shadow-xl overflow-hidden">
                             <CardContent className="p-4 space-y-4">
+                                <div className="space-y-3 pb-4 border-b border-border">
+                                    <Label className="text-foreground text-sm">Pizarra táctica</Label>
+                                    {pizarra && <PizarraView dato={pizarra} className="w-full rounded-lg" />}
+                                    <div className="flex gap-2">
+                                        <Button type="button" variant="outline" className="flex-1" onClick={() => setEditandoPizarra(true)}>
+                                            <PenLine className="mr-2 h-4 w-4" /> {pizarra ? 'Editar dibujo' : 'Dibujar ejercicio'}
+                                        </Button>
+                                        {pizarra && <Button type="button" variant="ghost" onClick={() => setNuevaPizarra(null)}>Quitar</Button>}
+                                    </div>
+                                    {nuevaPizarra !== undefined && (
+                                        <p className="text-xs text-amber-500">El cambio se guardará al {isEditing ? 'guardar' : 'crear'} el ejercicio.</p>
+                                    )}
+                                </div>
+
                                 <ImageUpload
                                     value={imagePreview}
                                     onChange={handleImageChange}
@@ -452,6 +476,15 @@ export default function EjercicioForm({ esPorteros = false }: EjercicioFormProps
 
                 </div>
             </form>
+            {editandoPizarra && (
+                <Suspense fallback={null}>
+                    <PizarraEditor
+                        inicial={pizarra}
+                        onGuardar={(p) => { setNuevaPizarra(p); setEditandoPizarra(false); }}
+                        onCerrar={() => setEditandoPizarra(false)}
+                    />
+                </Suspense>
+            )}
         </div>
     );
 }
