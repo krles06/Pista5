@@ -4,7 +4,9 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 const ALLOWED_ORIGINS = (Deno.env.get('ALLOWED_ORIGINS') ?? '').split(',').map(o => o.trim()).filter(Boolean);
 
 function getCorsHeaders(requestOrigin: string | null) {
-    const origin = requestOrigin && (ALLOWED_ORIGINS.length === 0 || ALLOWED_ORIGINS.includes(requestOrigin))
+    // pista5.app redirige a www.pista5.app: permitir una dirección permite también su variante con www
+    const withoutWww = requestOrigin?.replace(/^(https?:\/\/)www\./, '$1') ?? '';
+    const origin = requestOrigin && (ALLOWED_ORIGINS.length === 0 || ALLOWED_ORIGINS.includes(requestOrigin) || ALLOWED_ORIGINS.includes(withoutWww))
         ? requestOrigin
         : ALLOWED_ORIGINS[0] ?? '';
     return {
