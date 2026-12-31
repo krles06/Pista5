@@ -1,10 +1,11 @@
 import { useNavigate, useParams } from 'react-router-dom';
 import { format, startOfWeek, addDays, isSameDay } from 'date-fns';
 import { es } from 'date-fns/locale';
-import { Plus, Calendar, MapPin, ChevronRight, ArrowLeft, MoreVertical, Edit, Trash2 } from 'lucide-react';
+import { Plus, Calendar, MapPin, ChevronRight, ArrowLeft, Copy, MoreVertical, Edit, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { useSesiones, useDeleteSesion } from '@/hooks/useSesiones';
+import { CopiarSesionesDialog } from './CopiarSesionesDialog';
 import { useMicrociclo } from '@/hooks/usePlanificacion';
 import { useAuth } from '@/hooks/useAuth';
 import { useState } from 'react';
@@ -38,6 +39,9 @@ export default function SesionesPage() {
     const deleteMutation = useDeleteSesion();
 
     const [deleteId, setDeleteId] = useState<string | null>(null);
+    const [duplicarId, setDuplicarId] = useState<string | null>(null);
+    const [copiandoSemana, setCopiandoSemana] = useState(false);
+    const sesionADuplicar = sesiones?.find(s => s.id === duplicarId);
     const [viewMode, setViewMode] = useState<'calendar' | 'list'>('calendar');
 
     const handleDelete = async () => {
@@ -141,7 +145,14 @@ export default function SesionesPage() {
                             <Calendar className="h-4 w-4 text-emerald-500" />
                             <span>{format(new Date(microciclo.fecha_inicio), "dd/MM/yyyy")} — {format(new Date(microciclo.fecha_fin), "dd/MM/yyyy")}</span>
                         </div>
-                        {microciclo.tipo && <Badge variant="outline" className="w-fit">{microciclo.tipo}</Badge>}
+                        <div className="flex items-center justify-between gap-3">
+                            {microciclo.tipo && <Badge variant="outline" className="w-fit">{microciclo.tipo}</Badge>}
+                            {!!sesiones?.length && (
+                                <Button variant="outline" size="sm" onClick={() => setCopiandoSemana(true)}>
+                                    <Copy className="mr-2 h-4 w-4" /> Copiar semana
+                                </Button>
+                            )}
+                        </div>
                     </CardContent>
                 </Card>
             )}
@@ -212,6 +223,9 @@ export default function SesionesPage() {
                                         <DropdownMenuContent align="end" className="bg-card border-border text-foreground">
                                             <DropdownMenuItem onClick={() => navigate(`/sesiones/${sesion.id}/editar`)}>
                                                 <Edit className="mr-2 h-4 w-4" /> Editar
+                                            </DropdownMenuItem>
+                                            <DropdownMenuItem onClick={() => setDuplicarId(sesion.id)}>
+                                                <Copy className="mr-2 h-4 w-4" /> Duplicar
                                             </DropdownMenuItem>
                                             <DropdownMenuItem
                                                 onClick={() => setDeleteId(sesion.id)}
@@ -308,6 +322,11 @@ export default function SesionesPage() {
                 </div>
             )}
 
+            {sesionADuplicar && <CopiarSesionesDialog sesion={sesionADuplicar} onCerrar={() => setDuplicarId(null)} />}
+            {copiandoSemana && microciclo && sesiones && (
+                <CopiarSesionesDialog semana={{ id: microciclo.id, fecha_inicio: microciclo.fecha_inicio, sesiones }} onCerrar={() => setCopiandoSemana(false)} />
+            )}
+
             {/* Delete Alert */}
             <AlertDialog open={!!deleteId} onOpenChange={() => setDeleteId(null)}>
                 <AlertDialogContent className="bg-card border-border text-foreground">
@@ -325,7 +344,7 @@ export default function SesionesPage() {
             </AlertDialog>
             <button
                 onClick={() => navigate(`/sesiones/nueva?microciclo=${id_microciclo}`)}
-                className="fixed bottom-6 right-6 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full p-4 shadow-lg transition-transform hover:scale-110 active:scale-95 z-50 flex items-center justify-center"
+                className="fixed bottom-20 right-4 md:bottom-6 md:right-6 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full p-4 shadow-lg transition-transform hover:scale-110 active:scale-95 z-50 flex items-center justify-center"
             >
                 <Plus className="h-6 w-6" />
             </button>

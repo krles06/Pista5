@@ -9,13 +9,14 @@ import {
     Clock,
     Users,
     MapPin,
-    Edit,
+    Copy, Edit,
     FileText,
     ChevronRight,
     ClipboardList,
     Target
 } from 'lucide-react';
 
+import { CopiarSesionesDialog } from './CopiarSesionesDialog';
 import { useSesion } from '@/hooks/useSesiones';
 import { EjercicioVisual } from '@/components/shared/PizarraView';
 import { Button } from '@/components/ui/button';
@@ -29,6 +30,7 @@ export default function SesionDetailPage() {
     const navigate = useNavigate();
     const { data: sesion, isLoading } = useSesion(id);
     const [exportingPDF, setExportingPDF] = useState(false);
+    const [duplicando, setDuplicando] = useState(false);
 
     const handleExportPDF = async () => {
         if (!sesion) return;
@@ -88,6 +90,8 @@ export default function SesionDetailPage() {
 
     return (
         <div className="max-w-4xl mx-auto space-y-6 pb-20">
+            {duplicando && <CopiarSesionesDialog sesion={sesion} onCerrar={() => setDuplicando(false)} />}
+
             {/* Header */}
             <div className="flex flex-col sm:flex-row justify-between items-start gap-4">
                 <div className="flex items-start gap-4">
@@ -116,7 +120,10 @@ export default function SesionDetailPage() {
                     </div>
                 </div>
 
-                <div className="flex items-center gap-2 self-end sm:self-auto">
+                <div className="flex flex-wrap justify-end items-center gap-2 self-end sm:self-auto">
+                    <Button variant="outline" className="border-border bg-card" onClick={() => setDuplicando(true)}>
+                        <Copy className="h-4 w-4 mr-2" /> Duplicar
+                    </Button>
                     <Button
                         variant="outline"
                         className="border-border bg-card text-foreground hover:text-foreground"
