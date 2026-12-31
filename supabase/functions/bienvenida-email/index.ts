@@ -3,6 +3,11 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 
 const ALLOWED_ORIGINS = (Deno.env.get('ALLOWED_ORIGINS') ?? '').split(',').map(o => o.trim()).filter(Boolean);
 
+// Las cuentas anteriores no la reciben. Debe coincidir con src/lib/bienvenida.ts
+const DESDE = Date.parse('2026-12-31T00:00:00Z');
+
+const escapeHtml = (v: unknown) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 function getCorsHeaders(requestOrigin: string | null) {
     // pista5.app redirige a www.pista5.app: permitir una dirección permite también su variante con www
     const withoutWww = requestOrigin?.replace(/^(https?:\/\/)www\./, '$1') ?? '';
@@ -34,16 +39,20 @@ serve(async (req) => {
         );
         if (authError || !user) throw new Error('Unauthenticated');
 
-        const { nombre } = await req.json();
-        const resendApiKey = Deno.env.get('RESEND_API_KEY');
+        const skip = (motivo: string) => new Response(JSON.stringify({ skipped: motivo }), {
+            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            status: 200,
+        });
+        if (!user.email || !user.email_confirmed_at) return skip('sin_confirmar');
+        if (Date.parse(user.created_at) < DESDE) return skip('cuenta_anterior');
+        if (user.app_metadata?.bienvenida_enviada) return skip('ya_enviada');
 
+        const resendApiKey = Deno.env.get('RESEND_API_KEY');
         if (!resendApiKey) {
-            // No email service configured — skip silently
-            return new Response(JSON.stringify({ skipped: true }), {
-                headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-                status: 200,
-            });
+            console.error('Falta RESEND_API_KEY: no se envía el email de bienvenida');
+            return skip('sin_servicio');
         }
+        const nombre = escapeHtml(user.user_metadata?.nombre);
 
         const emailHtml = `
 <!DOCTYPE html>
@@ -67,11 +76,13 @@ serve(async (req) => {
 </body>
 </html>`;
 
-        await fetch('https://api.resend.com/emails', {
+        const envio = await fetch('https://api.resend.com/emails', {
             method: 'POST',
             headers: {
                 'Authorization': `Bearer ${resendApiKey}`,
                 'Content-Type': 'application/json',
+                // Dos pestañas a la vez no provocan dos emails
+                'Idempotency-Key': `bienvenida-${user.id}`,
             },
             body: JSON.stringify({
                 from: 'Pista5 <hola@pista5.app>',
@@ -80,6 +91,17 @@ serve(async (req) => {
                 html: emailHtml,
             }),
         });
+        if (!envio.ok) throw new Error(`Resend respondió ${envio.status}: ${await envio.text()}`);
+
+        // Solo el servidor puede escribir app_metadata, así que la marca no se puede falsear desde la web
+        const adminClient = createClient(
+            Deno.env.get('SUPABASE_URL') ?? '',
+            Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? ''
+        );
+        const { error: marcaError } = await adminClient.auth.admin.updateUserById(user.id, {
+            app_metadata: { bienvenida_enviada: true },
+        });
+        if (marcaError) console.error('Bienvenida enviada pero sin marcar', marcaError);
 
         return new Response(JSON.stringify({ sent: true }), {
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -88,6 +110,7 @@ serve(async (req) => {
 
     } catch (error: any) {
         const isClientError = ['Unauthenticated'].includes(error.message);
+        if (!isClientError) console.error('bienvenida-email', error);
         return new Response(
             JSON.stringify({ error: isClientError ? error.message : 'Internal server error' }),
             {

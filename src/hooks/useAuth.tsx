@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, useMemo, useCallback } 
 import type { ReactNode } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
+import { pedirBienvenida } from '@/lib/bienvenida';
 import type { Coach } from '@/lib/types';
 
 interface AuthContextType {
@@ -67,6 +68,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setSession(session);
             const newUser = session?.user ?? null;
             setUser(newUser);
+
+            if (session) pedirBienvenida(session);
 
             if (newUser) {
                 // Only fetch if user ID changed or coach is not loaded
